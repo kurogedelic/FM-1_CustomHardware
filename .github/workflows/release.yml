@@ -1,0 +1,42 @@
+name: Release STL
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSCAD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openscad xvfb
+          openscad --version
+      - name: Export STL
+        timeout-minutes: 30
+        run: |
+          mkdir -p dist
+          for part in top bottom spk_lid; do
+            xvfb-run -a openscad -D "part_to_print=\"$part\"" -D "explode=0" \
+              -o "dist/fm1_${part}.stl" cad/fm1_body.scad
+          done
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stl
+          path: dist/*.stl
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.stl \
+            --title "Doppel-1 $GITHUB_REF_NAME" \
+            --notes-file .github/release-notes.md \
+            --verify-tag
