@@ -9,3 +9,6 @@
 
 Planned: repair guides (battery, LCD, speaker swap), print settings,
 teardown photo set, revision differences. Contributions welcome.
+
+The GitHub wiki is generated from this folder (and `wiki/`) by
+`scripts/sync-wiki.sh`; edit here, not in the wiki.
