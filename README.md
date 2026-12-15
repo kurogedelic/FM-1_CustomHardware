@@ -15,6 +15,8 @@ drawings, measurements and notes needed to keep an FM-1 alive: print a
 replacement shell, source compatible parts, and share what you learn. See
 [docs/right-to-repair.md](./docs/right-to-repair.md).
 
+**Live site:** https://kurogedelic.github.io/Doppel-1/ (interactive 3D parts view)
+
 ## What is here
 
 | Item | Location |
