@@ -26,9 +26,13 @@ replacement shell, source compatible parts, and share what you learn. See
 | Knowledge base | [`docs/`](./docs/README.md) |
 | Companion web app (3D parts view, shell viewer) | `src/` |
 
-STL files are not committed. Export them from OpenSCAD.
+STL files are not committed. Download them from
+[Releases](https://github.com/kurogedelic/Doppel-1/releases), or export them from OpenSCAD.
 
 ## Print a shell
+
+Grab the STL files from [Releases](https://github.com/kurogedelic/Doppel-1/releases),
+or build them yourself:
 
 1. Install [OpenSCAD](https://openscad.org/) and open `cad/fm1_body.scad`.
 2. In the Customizer, pick `part_to_print`:
