@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          PAGES_BASE_PATH: /Doppel-1
+          PAGES_BASE_PATH: /FM-1_CustomHardware
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
