@@ -40,8 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Generated print / mesh outputs (export from OpenSCAD or /viewer)
-/public/print/
+# Mesh outputs (export from OpenSCAD or /viewer)
 *.stl
 
 # Local editor / OS noise

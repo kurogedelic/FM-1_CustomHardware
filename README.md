@@ -24,7 +24,7 @@ replacement shell, source compatible parts, and share what you learn. See
 | **Body CAD (source of truth, OpenSCAD)** | [`cad/fm1_body.scad`](./cad/fm1_body.scad) |
 | Dimension data (kept in sync with the SCAD) | [`src/lib/fm1-spec.ts`](./src/lib/fm1-spec.ts) |
 | Knowledge base | [`docs/`](./docs/README.md) |
-| Companion web app (parts diagram, 3D check, 1:1 print) | `src/` |
+| Companion web app (3D parts view, shell viewer) | `src/` |
 
 STL files are not committed. Export them from OpenSCAD.
 
@@ -45,9 +45,8 @@ npm run dev     # http://127.0.0.1:4317
 
 | Path | Purpose |
 | --- | --- |
-| `/` | Parts list and diagram |
+| `/` | Interactive 3D parts view and parts list |
 | `/viewer` | 3D check (not the source of truth) |
-| `/print` | 1:1 printable templates, generated at runtime |
 
 ## Parts
 

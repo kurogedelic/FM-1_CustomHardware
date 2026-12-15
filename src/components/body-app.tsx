@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ChevronRight,
   Download,
-  Printer,
   Settings2,
   X,
 } from "lucide-react";
@@ -423,25 +422,6 @@ export function BodyApp() {
               </Button>
             </div>
           )}
-
-          <Button
-            variant="outline"
-            className="w-full border-[#c9a000]/40 bg-[#f5c400]/15"
-            nativeButton={false}
-            render={<Link href="/print/bottom-screws" />}
-          >
-            <Printer />
-            Bottom lid screw-hole sheet (yellow)
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full"
-            nativeButton={false}
-            render={<Link href="/print" />}
-          >
-            <Printer />
-            1:1 print test
-          </Button>
 
           <div className="rounded-lg bg-[#142029] px-3 py-3 text-xs leading-relaxed text-[#d7e0e8]">
             <p className="mb-2 font-medium text-white">Dimensions</p>

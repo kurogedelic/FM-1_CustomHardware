@@ -250,11 +250,11 @@ export function PartsExplorer() {
   const info = PARTS_TABLE.find((p) => p.id === selected) ?? null;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_17rem]">
-      <div className="relative h-[min(75vh,680px)] min-h-[460px] overflow-hidden border border-neutral-300 bg-neutral-100">
+    <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
+      <div className="relative h-[min(82vh,820px)] min-h-[520px] overflow-hidden rounded-3xl border border-[#e4e0da] bg-[#f1eee9]">
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0.14, 0.12, 0.17], fov: 32, near: 0.01, far: 20 }}
+          camera={{ position: [0.16, 0.14, 0.2], fov: 32, near: 0.01, far: 20 }}
           onPointerMissed={() => setSelected(null)}
         >
           <ambientLight intensity={0.6} />
@@ -279,12 +279,12 @@ export function PartsExplorer() {
           <OrbitControls
             makeDefault
             enablePan={false}
-            target={[0, 0.03, 0]}
+            target={[0, 0.025, 0]}
             minDistance={0.1}
             maxDistance={0.7}
           />
         </Canvas>
-        <label className="absolute bottom-2 left-2 flex items-center gap-2 bg-white/80 px-2 py-1 font-mono text-xs text-neutral-700">
+        <label className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs text-neutral-600">
           Explode
           <input
             type="range"
@@ -294,13 +294,13 @@ export function PartsExplorer() {
             onChange={(e) => setExplode(Number(e.target.value))}
           />
         </label>
-        <p className="pointer-events-none absolute right-2 top-2 font-mono text-[0.65rem] text-neutral-500">
+        <p className="pointer-events-none absolute right-4 top-3 text-xs text-neutral-400">
           Drag to rotate · click to select
         </p>
       </div>
 
       <div className="flex flex-col gap-3">
-        <ul className="border border-neutral-300 font-mono text-sm">
+        <ul className="overflow-hidden rounded-2xl border border-[#e4e0da] bg-white text-sm">
           {PARTS_TABLE.map((p) => (
             <li key={p.id}>
               <button
@@ -308,24 +308,24 @@ export function PartsExplorer() {
                 onClick={() => setSelected(selected === p.id ? null : p.id)}
                 onMouseEnter={() => setHovered(p.id)}
                 onMouseLeave={() => setHovered(null)}
-                className={`flex w-full gap-2 border-b border-neutral-200 px-2 py-1 text-left last:border-b-0 ${
-                  selected === p.id ? "bg-neutral-900 text-white" : "hover:bg-neutral-100"
+                className={`flex w-full gap-2 border-b border-[#eeebe5] px-3 py-2 text-left last:border-b-0 ${
+                  selected === p.id ? "bg-[#ffe9d9] text-neutral-900" : "hover:bg-[#f7f5f1]"
                 }`}
               >
-                <span className="w-4">{p.id}</span>
+                <span className="w-4 text-neutral-400">{p.id}</span>
                 <span>{p.name}</span>
               </button>
             </li>
           ))}
         </ul>
-        <div className="min-h-24 border border-neutral-300 p-3 text-sm">
+        <div className="min-h-24 rounded-2xl border border-[#e4e0da] bg-white p-4 text-sm">
           {info ? (
             <>
-              <p className="font-mono text-xs text-neutral-500">
+              <p className="text-xs text-neutral-400">
                 {info.id} · {info.name}
               </p>
-              <p className="mt-1 font-mono text-xs">{info.partNo}</p>
-              <p className="mt-1 text-neutral-600">{info.note}</p>
+              <p className="mt-1 font-medium">{info.partNo}</p>
+              <p className="mt-1 text-neutral-500">{info.note}</p>
             </>
           ) : (
             <p className="text-neutral-500">Select a part to see its part number and specs.</p>
