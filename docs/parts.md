@@ -1,6 +1,6 @@
 # Replacement parts (BOM)
 
-Part numbers of components that fit the FM-1 and the Doppel-1 shell.
+Part numbers of components that fit the FM-1 and the FM-1_CustomHardware shell.
 "Compatible" means a drop-in alternative, not necessarily the original supplier.
 
 | ID | Part | Part number | Key specs |

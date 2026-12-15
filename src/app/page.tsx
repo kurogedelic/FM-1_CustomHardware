@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PARTS_TABLE } from "@/lib/parts";
 import { PartsExplorer } from "@/components/parts-explorer";
 
-const REPO = "https://github.com/kurogedelic/Doppel-1";
+const REPO = "https://github.com/kurogedelic/FM-1_CustomHardware";
 const link =
   "text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900";
 
@@ -11,7 +11,7 @@ export default function Home() {
     <main className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-6">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Doppel-1</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">FM-1_CustomHardware</h1>
           <p className="mt-2 text-neutral-600">
             Replacement housing and repair notes for the FM-1.
           </p>

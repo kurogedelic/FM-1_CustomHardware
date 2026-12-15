@@ -1,5 +1,5 @@
 // ==============================================================================
-// Doppel-1 — open FM-1 clone / maintenance / drop-in printable shell
+// FM-1_CustomHardware — open FM-1 clone / maintenance / drop-in printable shell
 // ==============================================================================
 // Unofficial replacement housing for the stock FM-1 orange enclosure.
 // Outer size from owner calipers. Cutout / PCB map adapted from CC BY-SA

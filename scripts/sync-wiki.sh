@@ -5,7 +5,7 @@ set -euo pipefail
 
 OUT="${1:?usage: sync-wiki.sh <wiki-checkout-dir>}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-REPO_URL="https://github.com/kurogedelic/Doppel-1/blob/main"
+REPO_URL="https://github.com/kurogedelic/FM-1_CustomHardware/blob/main"
 
 fix_links() {
   sed -e 's#(\./right-to-repair.md)#(Right-to-Repair)#g' \

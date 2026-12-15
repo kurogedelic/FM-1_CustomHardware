@@ -2,7 +2,7 @@
 
 ## Not affiliated
 
-Doppel-1 is an independent, unofficial community project. It is **not**
+FM-1_CustomHardware is an independent, unofficial community project. It is **not**
 affiliated with, endorsed by, or sponsored by M-VAVE or Cuvave. "FM-1",
 "M-VAVE" and "Cuvave" are used only to identify the product this work is
 compatible with. All trademarks belong to their respective owners.
