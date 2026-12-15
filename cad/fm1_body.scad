@@ -11,12 +11,8 @@
 // ==============================================================================
 
 /* [Part] */
-part_to_print = "both"; // [both, top, bottom, screws, spk_lid]
+part_to_print = "both"; // [both, top, bottom, spk_lid]
 explode = 8; // [0:1:40]
-
-/* [Screw jig] */
-screw_jig_thick = 1.2; // [0.8:0.1:2.4]
-screw_jig_hole_d = 2.8; // [2.2:0.1:3.6]
 
 /* [Shell] */
 wall = 1.6; // [1.2:0.1:3.2]
@@ -278,25 +274,6 @@ module bottom_shell() {
         );
 }
 
-module screw_jig() {
-    // PCB-sized plate — drop on the green board (not the outer shell)
-    PCB_W = 156.5;
-    PCB_D = 91.0;
-    PCB_R = 5.5;
-    PCB_X0 = 2.75;
-    PCB_Y0 = 3.00;
-    difference() {
-        linear_extrude(height=screw_jig_thick)
-            rrect2d(PCB_W, PCB_D, PCB_R);
-        for (pt = PCB_SCREWS)
-            translate([pt[0] - PCB_X0, pt[1] - PCB_Y0, -0.1])
-                cylinder(d=screw_jig_hole_d, h=screw_jig_thick + 0.3);
-        // front marker (keyboard side)
-        translate([PCB_W/2, 5, -0.1])
-            cylinder(d=3.2, h=screw_jig_thick + 0.3);
-    }
-}
-
 module speaker_lid() {
     // Stock-like Ø30 + 2 tabs; flat chord clears right-mid housing boss (~17 mm)
     lid_d = 30.0;
@@ -341,9 +318,7 @@ module speaker_lid() {
 }
 
 module assembly() {
-    if (part_to_print == "screws")
-        screw_jig();
-    else if (part_to_print == "spk_lid")
+    if (part_to_print == "spk_lid")
         speaker_lid();
     else {
         if (part_to_print == "bottom" || part_to_print == "both")

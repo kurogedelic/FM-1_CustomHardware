@@ -112,7 +112,7 @@ export function buildTopFaceSvg() {
     label(
       scr.x,
       sy(scr.y) + 1,
-      `LCDガラス ${SCREEN.glassW}×${SCREEN.glassH} · 座 ${SCREEN.moduleW}×${SCREEN.moduleH}`,
+      `LCD glass ${SCREEN.glassW}×${SCREEN.glassH} · seat ${SCREEN.moduleW}×${SCREEN.moduleH}`,
     ),
   );
 
@@ -133,15 +133,15 @@ export function buildTopFaceSvg() {
 
   parts.push(scaleBar(8, D - 8, 50, "50 mm"));
   parts.push(scaleBar(8, D - 14, 10, "10 mm"));
-  parts.push(label(W / 2, 6, "Doppel-1 TOP 1:1 — 印刷は「実際のサイズ / 100%」", "middle"));
-  parts.push(label(W / 2, D - 3, "↓ 鍵盤側（手前）", "middle"));
-  parts.push(label(4, 10, `外R=${OUTER_CORNER_R}`, "start"));
+  parts.push(label(W / 2, 6, "Doppel-1 TOP 1:1 — print at actual size / 100%", "middle"));
+  parts.push(label(W / 2, D - 3, "↓ keyboard side (front)", "middle"));
+  parts.push(label(4, 10, `Outer R=${OUTER_CORNER_R}`, "start"));
 
   return wrapSvg(W, D, "Doppel-1 top face 1:1 test template", parts.join("\n"));
 }
 
 /**
- * 裏蓋ビス穴だけ — outer footprint, yellow hole marks for 1:1 paper print.
+ * Bottom lid screw holes only — outer footprint, yellow hole marks for 1:1 paper print.
  * Align sheet to the bottom shell outside edges.
  */
 export function buildBottomScrewSheetSvg(holeD = 2.8) {
@@ -151,7 +151,7 @@ export function buildBottomScrewSheetSvg(holeD = 2.8) {
   const YELLOW = "#f5c400";
   const YELLOW_STROKE = "#c9a000";
 
-  // Faint outer outline for registering to 裏蓋
+  // Faint outer outline for registering to the bottom lid
   parts.push(
     `<path d="${outerPath()}" fill="none" stroke="#bbb" stroke-width="0.35"/>`,
   );
@@ -171,53 +171,19 @@ export function buildBottomScrewSheetSvg(holeD = 2.8) {
   parts.push(
     `<circle cx="${W / 2}" cy="${sy(5)}" r="1.8" fill="${YELLOW}" stroke="${YELLOW_STROKE}" stroke-width="0.3"/>`,
   );
-  parts.push(label(W / 2, sy(5) + 5, "鍵盤側", "middle"));
+  parts.push(label(W / 2, sy(5) + 5, "keyboard side", "middle"));
 
   parts.push(scaleBar(8, 10, 50, "50 mm"));
   parts.push(
     label(
       W / 2,
       D - 4,
-      `裏蓋ビス穴のみ · 外装 ${W}×${D} · 穴φ${holeD} · 100%印刷`,
+      `Bottom lid screw holes only · outer ${W}×${D} · hole Ø${holeD} · print at 100%`,
       "middle",
     ),
   );
 
   return wrapSvg(W, D, "Doppel-1 bottom lid screw holes (yellow)", parts.join("\n"));
-}
-
-/** Paper overlay sized to the PCB — drop on the green board to check holes. */
-export function buildScrewJigSvg(holeD = 2.8) {
-  const W = PCB.width;
-  const D = PCB.depth;
-  const r = PCB.cornerR;
-  const parts: string[] = [];
-  const py = (yCad: number) => D - yCad; // front (keys) at bottom of page
-
-  parts.push(
-    `<path d="M ${r} 0 H ${W - r} A ${r} ${r} 0 0 1 ${W} ${r} V ${D - r} A ${r} ${r} 0 0 1 ${W - r} ${D} H ${r} A ${r} ${r} 0 0 1 0 ${D - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z" fill="none" stroke="#111" stroke-width="0.45"/>`,
-  );
-  PCB.screws.forEach(([sx, syCad], i) => {
-    const x = sx - PCB.xMin;
-    const y = syCad - PCB.yMin;
-    const yPaper = py(y);
-    parts.push(
-      `<circle cx="${x}" cy="${yPaper}" r="${holeD / 2}" fill="none" stroke="#1f5f74" stroke-width="0.45"/>`,
-    );
-    parts.push(`<circle cx="${x}" cy="${yPaper}" r="0.5" fill="#1f5f74"/>`);
-    parts.push(label(x, yPaper - holeD / 2 - 1.2, `S${i + 1}`));
-  });
-  parts.push(
-    `<circle cx="${W / 2}" cy="${py(5)}" r="1.6" fill="none" stroke="#111" stroke-width="0.35"/>`,
-  );
-  parts.push(label(W / 2, py(5) + 4.5, "FRONT"));
-  parts.push(scaleBar(8, D - 8, 50, "50 mm"));
-  parts.push(
-    label(W / 2, 6, "Doppel-1 SCREW JIG 1:1 — PCBサイズ · 基盤に重ねる", "middle"),
-  );
-  parts.push(label(W / 2, D - 3, "↓ 鍵盤側", "middle"));
-
-  return wrapSvg(W, D, "Doppel-1 PCB screw hole jig 1:1", parts.join("\n"));
 }
 
 export function buildBottomFaceSvg() {
@@ -253,7 +219,7 @@ export function buildBottomFaceSvg() {
     label(
       spk.x,
       sy(spk.y) + SPEAKER.d / 2 + 4,
-      `SPK Ø${SPEAKER.d} · Ramsグリル · 右短辺から${SPEAKER.fromRightShortEdge}`,
+      `Speaker Ø${SPEAKER.d} · grille · ${SPEAKER.fromRightShortEdge} from right short edge`,
     ),
   );
 
@@ -267,7 +233,7 @@ export function buildBottomFaceSvg() {
     label(
       W / 2,
       18,
-      `FEET Ø${FEET.d} · 端から${FEET.insetFromEdge}mm · 浅いへこみのみ（貫通なし）`,
+      `FEET Ø${FEET.d} · ${FEET.insetFromEdge} mm from edge · shallow recess only (no through-hole)`,
     ),
   );
   // Rear insert slit mark
@@ -277,13 +243,13 @@ export function buildBottomFaceSvg() {
     parts.push(
       `<rect x="${bay.x - REAR.bayW / 2}" y="${bayY}" width="${REAR.bayW}" height="3.2" fill="none" stroke="#1f5f74" stroke-width="0.4"/>`,
     );
-    parts.push(label(bay.x, bayY + 6.5, `背面スリット ${REAR.bayW}×${REAR.bayH}（はめ込み）`));
+    parts.push(label(bay.x, bayY + 6.5, `Rear slit ${REAR.bayW}×${REAR.bayH} (inset)`));
   }
 
   parts.push(scaleBar(8, D - 8, 50, "50 mm"));
   parts.push(scaleBar(8, D - 14, 10, "10 mm"));
-  parts.push(label(W / 2, 6, "Doppel-1 BOTTOM 1:1 — 印刷は「実際のサイズ / 100%」", "middle"));
-  parts.push(label(W / 2, D - 3, "↓ 鍵盤側（本体を裏返して合わせる）", "middle"));
+  parts.push(label(W / 2, 6, "Doppel-1 BOTTOM 1:1 — print at actual size / 100%", "middle"));
+  parts.push(label(W / 2, D - 3, "↓ keyboard side (flip the unit to align)", "middle"));
 
   return wrapSvg(W, D, "Doppel-1 bottom face 1:1 test template", parts.join("\n"));
 }
@@ -328,7 +294,7 @@ export function buildTrackerSheetSvg() {
     `<text x="${PAGE_W / 2}" y="16" text-anchor="middle" font-size="5" font-weight="700" fill="#111">Doppel-1 PHOTO TRACKER · A3 · 1:1</text>`,
   );
   parts.push(
-    `<text x="${PAGE_W / 2}" y="22" text-anchor="middle" font-size="3.2" fill="#444">本体を点線枠の上に置く → 周りのL字・矢印・スケールが写るように真上から撮る → 送る</text>`,
+    `<text x="${PAGE_W / 2}" y="22" text-anchor="middle" font-size="3.2" fill="#444">Place the unit inside the dashed frame → shoot straight down so the L marks, arrows and scale are visible → send</text>`,
   );
 
   // Ghost outline UNDER the device (will be hidden — intentional)
@@ -400,7 +366,7 @@ export function buildTrackerSheetSvg() {
       );
     }
     parts.push(
-      `<text x="${ax - 22}" y="${ay + 28}" font-size="3" fill="#444">角をこの弧に合わせて見る</text>`,
+      `<text x="${ax - 22}" y="${ay + 28}" font-size="3" fill="#444">Align the corner to this arc</text>`,
     );
   }
 
@@ -419,10 +385,10 @@ export function buildTrackerSheetSvg() {
       `<circle cx="${outX}" cy="${outY}" r="5.5" fill="#fff" stroke="#ff6a1a" stroke-width="0.7"/>`,
     );
     parts.push(
-      `<text x="${outX}" y="${outY + 1.2}" text-anchor="middle" font-size="3.2" font-weight="700" fill="#ff6a1a">足${i + 1}</text>`,
+      `<text x="${outX}" y="${outY + 1.2}" text-anchor="middle" font-size="3.2" font-weight="700" fill="#ff6a1a">Foot ${i + 1}</text>`,
     );
     parts.push(
-      `<text x="${outX}" y="${outY + 12}" text-anchor="middle" font-size="2.6" fill="#555">端+${FEET.insetFromEdge}</text>`,
+      `<text x="${outX}" y="${outY + 12}" text-anchor="middle" font-size="2.6" fill="#555">Edge+${FEET.insetFromEdge}</text>`,
     );
   });
 
@@ -458,14 +424,14 @@ export function buildTrackerSheetSvg() {
     `<rect x="${PAGE_W - 130}" y="30" width="110" height="48" rx="2" fill="#fff" stroke="#222" stroke-width="0.4"/>`,
   );
   parts.push(
-    `<text x="${PAGE_W - 75}" y="40" text-anchor="middle" font-size="3.2" font-weight="700" fill="#111">撮り方</text>`,
+    `<text x="${PAGE_W - 75}" y="40" text-anchor="middle" font-size="3.2" font-weight="700" fill="#111">How to shoot</text>`,
   );
   const howto = [
-    "1. A3を100%印刷",
-    "2. 本体を裏返し点線枠に置く",
-    "3. 四隅L字が全部写るよう真上から",
-    "4. 影を避けて写真を送る",
-    "5. 足ズレは矢印との差で読む",
+    "1. Print A3 at 100%",
+    "2. Flip the unit into the dashed frame",
+    "3. Shoot from directly above, all four L marks visible",
+    "4. Avoid shadows, then send the photo",
+    "5. Read foot offset from the arrows",
   ];
   howto.forEach((t, i) => {
     parts.push(
@@ -474,7 +440,7 @@ export function buildTrackerSheetSvg() {
   });
 
   parts.push(
-    `<text x="${PAGE_W / 2}" y="${PAGE_H - 10}" text-anchor="middle" font-size="3.5" fill="#111">↓ 鍵盤側（手前） · 外R仮=${r} · 足=端から${FEET.insetFromEdge}mm</text>`,
+    `<text x="${PAGE_W / 2}" y="${PAGE_H - 10}" text-anchor="middle" font-size="3.5" fill="#111">↓ keyboard side (front) · outer R (provisional)=${r} · feet=${FEET.insetFromEdge} mm from edge</text>`,
   );
 
   return `<?xml version="1.0" encoding="UTF-8"?>

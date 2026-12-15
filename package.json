@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 4317",
     "lint": "eslint",
-    "gen:print": "npx --yes tsx -e \"import {writeFileSync} from 'fs';import {buildTopFaceSvg,buildBottomFaceSvg,buildTrackerSheetSvg,buildScrewJigSvg,buildBottomScrewSheetSvg} from './src/lib/print-template.ts';const t=buildTrackerSheetSvg();const y=buildBottomScrewSheetSvg();writeFileSync('public/print/fm1-top-1to1.svg',buildTopFaceSvg());writeFileSync('public/print/fm1-bottom-1to1.svg',buildBottomFaceSvg());writeFileSync('public/print/fm1-screw-jig-1to1.svg',buildScrewJigSvg());writeFileSync('public/print/fm1-bottom-screws-yellow.svg',y);writeFileSync('public/print/fm1-tracker-1to1.svg',t);writeFileSync('public/print/fm1-photo-tracker-a3.svg',t);\""
+    "gen:print": "npx --yes tsx -e \"import {writeFileSync} from 'fs';import {buildTopFaceSvg,buildBottomFaceSvg,buildTrackerSheetSvg,buildBottomScrewSheetSvg} from './src/lib/print-template.ts';const t=buildTrackerSheetSvg();const y=buildBottomScrewSheetSvg();writeFileSync('public/print/fm1-top-1to1.svg',buildTopFaceSvg());writeFileSync('public/print/fm1-bottom-1to1.svg',buildBottomFaceSvg());writeFileSync('public/print/fm1-bottom-screws-yellow.svg',y);writeFileSync('public/print/fm1-tracker-1to1.svg',t);writeFileSync('public/print/fm1-photo-tracker-a3.svg',t);\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

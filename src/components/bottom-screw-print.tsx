@@ -9,7 +9,7 @@ import {
   downloadTextFile,
 } from "@/lib/print-template";
 
-/** Single-sheet print: 裏蓋ビス穴だけ（黄色）. */
+/** Single-sheet print: bottom lid screw holes only (yellow). */
 export function BottomScrewPrint() {
   const svg = useMemo(() => buildBottomScrewSheetSvg(), []);
   const [mounted, setMounted] = useState(false);
@@ -28,18 +28,18 @@ export function BottomScrewPrint() {
               bottom lid · screws only
             </p>
             <h1 className="text-2xl font-semibold tracking-tight">
-              裏蓋ビス穴シート
+              Bottom lid screw-hole sheet
             </h1>
             <p className="mt-1 text-sm text-[#314554]">
-              黄色の穴だけ。A4で<strong className="mx-1">実際のサイズ / 100%</strong>
-              印刷 → 裏蓋の外側に合わせてズレを見る。
+              Yellow holes only. Print on A4 at<strong className="mx-1">actual size / 100%</strong>,
+              then hold it against the outside of the bottom lid to check the offset.
             </p>
           </div>
           <Link
             href="/print"
             className="text-sm text-[#1f5f74] underline-offset-2 hover:underline"
           >
-            ← 印刷ハブ
+            ← Print hub
           </Link>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -48,7 +48,7 @@ export function BottomScrewPrint() {
             onClick={() => window.print()}
           >
             <Printer />
-            このシートを印刷
+            Print this sheet
           </Button>
           <Button
             variant="outline"
@@ -71,12 +71,12 @@ export function BottomScrewPrint() {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={url}
-            alt="裏蓋ビス穴（黄色）1:1"
+            alt="Bottom lid screw holes (yellow) 1:1"
             className="mx-auto h-auto w-full max-w-full bg-white"
           />
         ) : (
           <div className="flex h-40 items-center justify-center text-sm text-[#5a6b78]">
-            読み込み中…
+            Loading…
           </div>
         )}
       </div>

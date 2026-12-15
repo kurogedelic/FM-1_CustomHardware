@@ -526,30 +526,6 @@ export function buildSpeakerLid(p: BodyParams): THREE.BufferGeometry {
   return finalize(parts);
 }
 
-/**
- * Rough thin plate sized to the PCB (not the outer shell).
- * Holes are PCB-local so you can drop it on the green board and check XY.
- * (Earlier outer-sized jig looked “all wrong” when aligned to the PCB edges.)
- */
-export function buildScrewJig(p: BodyParams): THREE.BufferGeometry {
-  const W = PCB.width;
-  const D = PCB.depth;
-  const thick = p.screwJigThick;
-  const plate = roundedRect(W, D, PCB.cornerR, W / 2, D / 2);
-
-  for (const [sx, sy] of PCB.screws) {
-    // Absolute REF → PCB-local
-    plate.holes.push(
-      circlePath(p.screwJigHoleD, sx - PCB.xMin, sy - PCB.yMin),
-    );
-  }
-
-  // Front marker near keyboard edge (PCB-local y≈0)
-  plate.holes.push(circlePath(3.2, W / 2, 5));
-
-  return finalize([extrude(plate, thick, 0)]);
-}
-
 export function buildInternalPreview(p: BodyParams): THREE.Group {
   const g = new THREE.Group();
   const { pcbTopFromBottomOuter } = stackHeights(p);

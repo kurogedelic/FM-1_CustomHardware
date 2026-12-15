@@ -170,7 +170,7 @@ export const REAR = {
 /**
  * Stock-compatible: SAMESKY CMS-28588N-L152A family, Ø28 mm.
  * Owner calipers on the swirl grille read ~27.7 (opening); pocket uses 28.
- * Position: 23.4 from the right short edge (bottom outside, 鍵盤手前).
+ * Position: 23.4 from the right short edge (bottom outside, keyboard side).
  * Y ≈ mid-depth from tracker photo (~48).
  *
  * Inner lid matches stock: sealed Ø30 disc, 2 screws (not 3). Solid back —
@@ -245,10 +245,10 @@ export const BATTERY = {
   /** Wire order at the connector / pad side. */
   leadOrder: ["NTC", "−", "+"] as const,
   mount: "pcb-underside-double-sided-tape",
-  partHint: "DTP704060 · 3.7V 2000mAh · NTC/−/+ · 基板裏・両面テープ",
+  partHint: "DTP704060 · 3.7V 2000mAh · NTC/−/+ · under the PCB, double-sided tape",
 };
 
-export type BodyPart = "top" | "bottom" | "both" | "screws" | "spkLid";
+export type BodyPart = "top" | "bottom" | "both" | "spkLid";
 
 export type BodyParams = {
   wall: number;
@@ -268,10 +268,6 @@ export type BodyParams = {
   bossOd: number;
   /** Extra Z clearance under the top face for silicone / knobs. */
   pcbToFace: number;
-  /** Thin screw-jig plate thickness (FDM smoke test). */
-  screwJigThick: number;
-  /** Screw-jig hole diameter (PCB hole + clearance). */
-  screwJigHoleD: number;
   part: BodyPart;
   showInternals: boolean;
 };
@@ -292,8 +288,6 @@ export const DEFAULT_BODY: BodyParams = {
   bossOd: 5.4,
   /** Encoder body clearance under the face; knobs themselves stick out. */
   pcbToFace: 4.2,
-  screwJigThick: 1.2,
-  screwJigHoleD: 2.8,
   /** Start on bottom — current prototype focus. */
   part: "bottom",
   /** Outer-first workflow: hide PCB/silicone until insides are measured. */
@@ -302,11 +296,11 @@ export const DEFAULT_BODY: BodyParams = {
 
 /** Remaining exterior measurements still useful from outside. */
 export const OUTER_TODO = [
-  "スピーカー蓋チャンバー深さの実聴チューニング",
-  "Ramsグリル穴径・ピッチの実印刷確認",
-  "ノブ穴ピッチの最終確認（PCB写真では右端≈146mm）",
-  "基盤マウント穴の実測（いまコミュニティ値）",
-  "LiPo 実パック位置の最終合わせ（いまコミュニティXY）",
+  "Tune speaker-lid chamber depth by ear",
+  "Confirm grille hole diameter and pitch with a real print",
+  "Confirm knob hole pitch (PCB photo suggests right edge ≈146 mm)",
+  "Measure PCB mounting holes (currently community values)",
+  "Fine-tune the LiPo position (currently community XY)",
 ] as const;
 
 export function clampBody(partial: Partial<BodyParams>): BodyParams {
@@ -328,12 +322,9 @@ export function clampBody(partial: Partial<BodyParams>): BodyParams {
     bossId: clamp(n.bossId, 1.6, 3.2),
     bossOd: clamp(n.bossOd, 4.5, 8),
     pcbToFace: clamp(n.pcbToFace, 3.0, 8),
-    screwJigThick: clamp(n.screwJigThick, 0.8, 2.4),
-    screwJigHoleD: clamp(n.screwJigHoleD, 2.2, 3.6),
     part:
       n.part === "top" ||
       n.part === "bottom" ||
-      n.part === "screws" ||
       n.part === "spkLid"
         ? n.part
         : "both",

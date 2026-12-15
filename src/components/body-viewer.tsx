@@ -7,7 +7,6 @@ import * as THREE from "three";
 import {
   buildBottomShell,
   buildInternalPreview,
-  buildScrewJig,
   buildSpeakerLid,
   buildTopShell,
 } from "@/lib/body-geometry";
@@ -16,7 +15,6 @@ import { BodyParams, FM1_OUTER, SPEAKER, toOuter } from "@/lib/fm1-spec";
 function ShellMeshes({ params }: { params: BodyParams }) {
   const [top, setTop] = useState<THREE.BufferGeometry | null>(null);
   const [bottom, setBottom] = useState<THREE.BufferGeometry | null>(null);
-  const [jig, setJig] = useState<THREE.BufferGeometry | null>(null);
   const [lid, setLid] = useState<THREE.BufferGeometry | null>(null);
 
   useEffect(() => {
@@ -31,26 +29,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
           prev?.dispose();
           return null;
         });
-        setJig((prev) => {
-          prev?.dispose();
-          return null;
-        });
       };
-
-      if (params.part === "screws") {
-        const nextJig = buildScrewJig(params);
-        if (cancelled) {
-          nextJig.dispose();
-          return;
-        }
-        clearShells();
-        setLid((prev) => {
-          prev?.dispose();
-          return null;
-        });
-        setJig(nextJig);
-        return;
-      }
 
       if (params.part === "spkLid") {
         const nextLid = buildSpeakerLid(params);
@@ -76,10 +55,6 @@ function ShellMeshes({ params }: { params: BodyParams }) {
         nextLid?.dispose();
         return;
       }
-      setJig((prev) => {
-        prev?.dispose();
-        return null;
-      });
       setTop((prev) => {
         prev?.dispose();
         return nextTop;
@@ -112,16 +87,6 @@ function ShellMeshes({ params }: { params: BodyParams }) {
     [params.showInternals],
   );
 
-  const jigMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#2a6f8f",
-        roughness: 0.55,
-        metalness: 0.05,
-      }),
-    [],
-  );
-
   const lidMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -135,7 +100,6 @@ function ShellMeshes({ params }: { params: BodyParams }) {
   const internals = useMemo(() => {
     if (
       !params.showInternals ||
-      params.part === "screws" ||
       params.part === "spkLid"
     ) {
       return null;
@@ -153,7 +117,6 @@ function ShellMeshes({ params }: { params: BodyParams }) {
   useEffect(() => {
     return () => {
       shellMat.dispose();
-      jigMat.dispose();
       lidMat.dispose();
       internals?.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
@@ -164,7 +127,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
         }
       });
     };
-  }, [shellMat, jigMat, lidMat, internals]);
+  }, [shellMat, lidMat, internals]);
 
   const aloneLid = params.part === "spkLid";
 
@@ -182,9 +145,6 @@ function ShellMeshes({ params }: { params: BodyParams }) {
       ) : null}
       {top ? (
         <mesh geometry={top} material={shellMat} castShadow receiveShadow />
-      ) : null}
-      {jig ? (
-        <mesh geometry={jig} material={jigMat} castShadow receiveShadow />
       ) : null}
       {lid ? (
         <mesh
@@ -242,7 +202,7 @@ export function BodyViewer({ params }: { params: BodyParams }) {
         />
       </Canvas>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 text-[0.7rem] text-[#314554]/70 sm:p-4">
-        ドラッグで見る · スクロールでズーム · 設定は右上
+        Drag to rotate · scroll to zoom · settings at top right
       </div>
     </div>
   );

@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   buildBottomFaceSvg,
   buildBottomScrewSheetSvg,
-  buildScrewJigSvg,
   buildTopFaceSvg,
   buildTrackerSheetSvg,
   downloadTextFile,
@@ -18,7 +17,6 @@ export function PrintTemplates() {
   const topSvg = useMemo(() => buildTopFaceSvg(), []);
   const bottomSvg = useMemo(() => buildBottomFaceSvg(), []);
   const trackerSvg = useMemo(() => buildTrackerSheetSvg(), []);
-  const screwSvg = useMemo(() => buildScrewJigSvg(), []);
   const bottomScrewSvg = useMemo(() => buildBottomScrewSheetSvg(), []);
   /** Avoid SSR/client data-URI mismatch on long SVG encodes. */
   const [mounted, setMounted] = useState(false);
@@ -36,10 +34,6 @@ export function PrintTemplates() {
     () => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trackerSvg)}`,
     [trackerSvg],
   );
-  const screwUrl = useMemo(
-    () => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(screwSvg)}`,
-    [screwSvg],
-  );
   const bottomScrewUrl = useMemo(
     () =>
       `data:image/svg+xml;charset=utf-8,${encodeURIComponent(bottomScrewSvg)}`,
@@ -53,11 +47,11 @@ export function PrintTemplates() {
           <div>
             <p className="font-mono text-xs text-neutral-500">Doppel-1 · /print</p>
             <h1 className="font-mono text-2xl font-semibold tracking-tight">
-              1:1 印刷
+              1:1 print
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600">
-              線の上に本体を置くと線は隠れる。A3 トラッカーは外側に L字・スケール・足矢印。
-              外寸 {FM1_OUTER.width}×{FM1_OUTER.depth} · 外R {OUTER_CORNER_R}。
+              Place the unit on the lines and they disappear underneath. The A3 tracker adds L marks, a scale and foot arrows outside the outline.
+              Outer {FM1_OUTER.width}×{FM1_OUTER.depth} · outer R {OUTER_CORNER_R}.
             </p>
           </div>
           <Link href="/" className="font-mono text-sm underline underline-offset-2">
@@ -72,14 +66,14 @@ export function PrintTemplates() {
             render={<Link href="/print/bottom-screws" />}
           >
             <Printer />
-            裏蓋ビス穴（黄）を印刷
+            Print bottom lid screw holes (yellow)
           </Button>
           <Button
             className="bg-[#ff6a1a] text-white hover:bg-[#e85d12]"
             onClick={() => window.print()}
           >
             <Printer />
-            全部 PDF / 印刷
+            All — PDF / print
           </Button>
           <Button
             variant="outline"
@@ -92,7 +86,7 @@ export function PrintTemplates() {
             }
           >
             <Download />
-            裏蓋ビス穴 SVG
+            Bottom lid screw holes SVG
           </Button>
           <Button
             variant="outline"
@@ -105,7 +99,7 @@ export function PrintTemplates() {
             }
           >
             <Download />
-            写真用 A3 SVG
+            Photo A3 SVG
           </Button>
           <Button
             variant="outline"
@@ -118,7 +112,7 @@ export function PrintTemplates() {
             }
           >
             <Download />
-            天面 SVG
+            Top SVG
           </Button>
           <Button
             variant="outline"
@@ -131,20 +125,7 @@ export function PrintTemplates() {
             }
           >
             <Download />
-            底面 SVG
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              downloadTextFile(
-                "fm1-screw-jig-1to1.svg",
-                screwSvg,
-                "image/svg+xml;charset=utf-8",
-              )
-            }
-          >
-            <Download />
-            ビス穴 SVG
+            Bottom SVG
           </Button>
         </div>
       </div>
@@ -152,20 +133,20 @@ export function PrintTemplates() {
       <div className="print-sheets mx-auto flex max-w-5xl flex-col gap-10 px-4 pb-12 sm:px-6">
         <section className="print-sheet break-inside-avoid rounded-xl bg-white p-4 shadow-sm print:rounded-none print:p-0 print:shadow-none">
           <h2 className="no-print mb-3 text-sm font-medium">
-            裏蓋ビス穴のみ（黄色・A4）
+            Bottom lid screw holes only (yellow, A4)
           </h2>
           {mounted ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={bottomScrewUrl}
-              alt="裏蓋ビス穴（黄色）"
+              alt="Bottom lid screw holes (yellow)"
               className="template-img mx-auto h-auto max-w-full"
             />
           ) : null}
         </section>
         <section className="print-sheet print-a3 break-inside-avoid rounded-xl bg-white p-4 shadow-sm print:rounded-none print:p-0 print:shadow-none">
           <h2 className="no-print mb-3 text-sm font-medium">
-            写真用トラッカー（A3・外側マーク）
+            Photo tracker (A3, outside marks)
           </h2>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {mounted ? (
@@ -177,12 +158,12 @@ export function PrintTemplates() {
             />
           ) : (
             <div className="flex h-48 items-center justify-center text-sm text-[#5a6b78]">
-              プレビュー読み込み中…
+              Loading preview…
             </div>
           )}
         </section>
         <section className="print-sheet break-inside-avoid rounded-xl bg-white p-4 shadow-sm print:rounded-none print:p-0 print:shadow-none">
-          <h2 className="no-print mb-3 text-sm font-medium">天面（参考・A4可）</h2>
+          <h2 className="no-print mb-3 text-sm font-medium">Top (reference, A4 OK)</h2>
           {mounted ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -193,25 +174,12 @@ export function PrintTemplates() {
           ) : null}
         </section>
         <section className="print-sheet break-inside-avoid rounded-xl bg-white p-4 shadow-sm print:rounded-none print:p-0 print:shadow-none">
-          <h2 className="no-print mb-3 text-sm font-medium">底面（参考・A4可）</h2>
+          <h2 className="no-print mb-3 text-sm font-medium">Bottom (reference, A4 OK)</h2>
           {mounted ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={bottomUrl}
               alt="Doppel-1 bottom 1:1 template"
-              className="template-img mx-auto h-auto max-w-full"
-            />
-          ) : null}
-        </section>
-        <section className="print-sheet break-inside-avoid rounded-xl bg-white p-4 shadow-sm print:rounded-none print:p-0 print:shadow-none">
-          <h2 className="no-print mb-3 text-sm font-medium">
-            ビス穴ジグ（紙でも可・A4）
-          </h2>
-          {mounted ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={screwUrl}
-              alt="Doppel-1 screw jig 1:1"
               className="template-img mx-auto h-auto max-w-full"
             />
           ) : null}

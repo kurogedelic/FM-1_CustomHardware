@@ -6,7 +6,6 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import {
   buildBottomShell,
-  buildScrewJig,
   buildSpeakerLid,
   buildTopShell,
 } from "@/lib/body-geometry";
@@ -20,35 +19,29 @@ import {
   stackHeights,
   toOuter,
 } from "@/lib/fm1-spec";
-import { PARTS_TABLE } from "@/components/parts-diagram";
-
-type PartId = (typeof PARTS_TABLE)[number]["id"];
+import { PARTS_TABLE, type PartId } from "@/lib/parts";
 
 const COLORS: Record<PartId, string> = {
   A: "#ff6a1a",
   B: "#ff6a1a",
   C: "#3a3a3a",
-  D: "#2a6f8f",
-  E: "#0b1220",
-  F: "#4a5160",
-  G: "#8a8f98",
+  D: "#0b1220",
+  E: "#4a5160",
+  F: "#8a8f98",
 };
 
 /** Layer index per part: z offset = layer × explode distance. */
 const LAYER: Record<PartId | "PCB", number> = {
   B: 0,
+  E: 1,
   F: 1,
-  G: 1,
   C: 2,
   PCB: 3,
-  E: 4,
+  D: 4,
   A: 5,
-  D: 6.5,
 };
 
-type Geoms = Partial<
-  Record<"A" | "B" | "C" | "D", THREE.BufferGeometry>
->;
+type Geoms = Partial<Record<"A" | "B" | "C", THREE.BufferGeometry>>;
 
 function useGeometries(): Geoms {
   const [g, setG] = useState<Geoms>({});
@@ -59,7 +52,6 @@ function useGeometries(): Geoms {
         A: buildTopShell(DEFAULT_BODY),
         B: buildBottomShell(DEFAULT_BODY),
         C: buildSpeakerLid(DEFAULT_BODY),
-        D: buildScrewJig(DEFAULT_BODY),
       };
       if (dead) Object.values(next).forEach((x) => x?.dispose());
       else setG(next);
@@ -195,16 +187,9 @@ function Scene({
           )}
         </Part>
       )}
-      {geoms.D && (
-        <Part id="D" z={z("D")} {...common}>
-          {(m) => (
-          <mesh geometry={geoms.D} material={m} />
-          )}
-        </Part>
-      )}
       <Part
-        id="G"
-        z={z("G")}
+        id="F"
+        z={z("F")}
         position={[spk.x, spk.y, DEFAULT_BODY.bottom + SPEAKER.h / 2]}
         {...common}
       >
@@ -215,8 +200,8 @@ function Scene({
         )}
       </Part>
       <Part
-        id="F"
-        z={z("F")}
+        id="E"
+        z={z("E")}
         position={[
           bat.x,
           bat.y,
@@ -231,8 +216,8 @@ function Scene({
         )}
       </Part>
       <Part
-        id="E"
-        z={z("E")}
+        id="D"
+        z={z("D")}
         position={[scr.x, scr.y, pcbTopFromBottomOuter + SCREEN.thick / 2 + 0.2]}
         {...common}
       >
@@ -265,11 +250,11 @@ export function PartsExplorer() {
   const info = PARTS_TABLE.find((p) => p.id === selected) ?? null;
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_16rem]">
-      <div className="relative h-[420px] overflow-hidden border border-neutral-300 bg-neutral-100">
+    <div className="grid gap-4 lg:grid-cols-[1fr_17rem]">
+      <div className="relative h-[min(75vh,680px)] min-h-[460px] overflow-hidden border border-neutral-300 bg-neutral-100">
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0.2, 0.17, 0.24], fov: 35, near: 0.01, far: 20 }}
+          camera={{ position: [0.14, 0.12, 0.17], fov: 32, near: 0.01, far: 20 }}
           onPointerMissed={() => setSelected(null)}
         >
           <ambientLight intensity={0.6} />
@@ -295,12 +280,12 @@ export function PartsExplorer() {
             makeDefault
             enablePan={false}
             target={[0, 0.03, 0]}
-            minDistance={0.12}
+            minDistance={0.1}
             maxDistance={0.7}
           />
         </Canvas>
         <label className="absolute bottom-2 left-2 flex items-center gap-2 bg-white/80 px-2 py-1 font-mono text-xs text-neutral-700">
-          分解
+          Explode
           <input
             type="range"
             min={0}
@@ -310,7 +295,7 @@ export function PartsExplorer() {
           />
         </label>
         <p className="pointer-events-none absolute right-2 top-2 font-mono text-[0.65rem] text-neutral-500">
-          ドラッグで回転 · クリックで選択
+          Drag to rotate · click to select
         </p>
       </div>
 
@@ -339,11 +324,11 @@ export function PartsExplorer() {
               <p className="font-mono text-xs text-neutral-500">
                 {info.id} · {info.name}
               </p>
-              <p className="mt-1 font-mono text-xs">{info.file}</p>
+              <p className="mt-1 font-mono text-xs">{info.partNo}</p>
               <p className="mt-1 text-neutral-600">{info.note}</p>
             </>
           ) : (
-            <p className="text-neutral-500">パーツを選ぶと品番と仕様が出ます。</p>
+            <p className="text-neutral-500">Select a part to see its part number and specs.</p>
           )}
         </div>
       </div>

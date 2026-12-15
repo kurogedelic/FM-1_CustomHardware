@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/select";
 import {
   buildBottomShell,
-  buildScrewJig,
   buildSpeakerLid,
   buildTopShell,
 } from "@/lib/body-geometry";
@@ -34,7 +33,6 @@ import {
   FM1_OUTER,
   KNOB_PROTRUSION,
   OUTER_TODO,
-  PCB,
   BATTERY,
   SCREEN,
   SPEAKER,
@@ -48,7 +46,7 @@ const BodyViewer = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-full min-h-[320px] items-center justify-center bg-[oklch(0.88_0.02_230)] text-sm text-muted-foreground">
-        3Dモデルを準備中…
+        Preparing 3D model…
       </div>
     ),
   },
@@ -110,7 +108,7 @@ export function BodyApp() {
   };
 
   const exportPart = async (
-    part: "top" | "bottom" | "screws" | "spkLid",
+    part: "top" | "bottom" | "spkLid",
   ) => {
     setBusy(part);
     try {
@@ -120,15 +118,11 @@ export function BodyApp() {
           ? buildTopShell(params)
           : part === "bottom"
             ? buildBottomShell(params)
-            : part === "spkLid"
-              ? buildSpeakerLid(params)
-              : buildScrewJig(params);
+            : buildSpeakerLid(params);
       const name =
-        part === "screws"
-          ? "fm1-screw-jig.stl"
-          : part === "spkLid"
-            ? "fm1-speaker-lid.stl"
-            : `fm1-body-${part}.stl`;
+        part === "spkLid"
+          ? "fm1-speaker-lid.stl"
+          : `fm1-body-${part}.stl`;
       downloadStl(geo, name);
       geo.dispose();
     } finally {
@@ -138,14 +132,14 @@ export function BodyApp() {
 
   const partLabel =
     params.part === "both"
-      ? "トップ + ボトム"
+      ? "Top + bottom"
       : params.part === "top"
-        ? "トップ"
+        ? "Top"
         : params.part === "bottom"
-          ? "ボトム"
+          ? "Bottom"
           : params.part === "spkLid"
-            ? "スピーカー蓋"
-            : "ビス穴ジグ";
+            ? "Speaker lid"
+            : "";
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#d7e0e8]">
@@ -179,11 +173,10 @@ export function BodyApp() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="both">トップ + ボトム</SelectItem>
-              <SelectItem value="top">トップのみ</SelectItem>
-              <SelectItem value="bottom">ボトムのみ</SelectItem>
-              <SelectItem value="spkLid">スピーカー蓋</SelectItem>
-              <SelectItem value="screws">ビス穴ジグ</SelectItem>
+              <SelectItem value="both">Top + bottom</SelectItem>
+              <SelectItem value="top">Top only</SelectItem>
+              <SelectItem value="bottom">Bottom only</SelectItem>
+              <SelectItem value="spkLid">Speaker lid</SelectItem>
             </SelectContent>
           </Select>
 
@@ -197,7 +190,7 @@ export function BodyApp() {
                 : "border-[#1c2a36]/10 bg-white/80 backdrop-blur-md"
             }
             aria-expanded={settingsOpen}
-            aria-label={settingsOpen ? "設定を閉じる" : "設定を開く"}
+            aria-label={settingsOpen ? "Close settings" : "Open settings"}
             onClick={() => setSettingsOpen((o) => !o)}
           >
             {settingsOpen ? <X /> : <Settings2 />}
@@ -210,7 +203,7 @@ export function BodyApp() {
         <button
           type="button"
           className="absolute inset-0 z-30 bg-[#0f1a24]/25 lg:bg-transparent"
-          aria-label="設定を閉じる"
+          aria-label="Close settings"
           onClick={() => setSettingsOpen(false)}
         />
       ) : null}
@@ -225,17 +218,17 @@ export function BodyApp() {
         <div className="flex items-center justify-between gap-3 border-b border-[#1c2a36]/8 px-4 py-3">
           <div>
             <h2 className="font-mono text-base font-semibold text-neutral-900">
-              設定・ツール
+              Settings and tools
             </h2>
             <p className="font-mono text-[0.7rem] text-neutral-500">
-              確認用。正本は cad/fm1_body.scad
+              For checking only. Source of truth: cad/fm1_body.scad
             </p>
           </div>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="閉じる"
+            aria-label="Close"
             onClick={() => setSettingsOpen(false)}
           >
             <ChevronRight />
@@ -245,46 +238,20 @@ export function BodyApp() {
         <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
           {params.part === "spkLid" ? (
             <p className="rounded-lg border border-[#3a3a3a]/25 bg-[#3a3a3a]/08 px-3 py-2 text-xs leading-relaxed text-[#1c2a36]">
-              Ø{SPEAKER.lidD}・ビス2・密閉。ボス側は平面逃げ（寄せ気味）。
+              Ø{SPEAKER.lidD}, 2 screws, sealed. Flat relief on the boss side.
             </p>
-          ) : null}
-
-          {params.part === "screws" ? (
-            <>
-              <p className="rounded-lg border border-[#1f5f74]/25 bg-[#1f5f74]/08 px-3 py-2 text-xs leading-relaxed text-[#1c2a36]">
-                基盤サイズの薄い板＋6穴。PCBに重ねて穴ズレ確認。
-              </p>
-              <Field
-                label="ジグ厚"
-                value={params.screwJigThick}
-                unit="mm"
-                min={0.8}
-                max={2.4}
-                step={0.1}
-                onChange={(screwJigThick) => update({ screwJigThick })}
-              />
-              <Field
-                label="ビス穴径"
-                value={params.screwJigHoleD}
-                unit="mm"
-                min={2.2}
-                max={3.6}
-                step={0.1}
-                onChange={(screwJigHoleD) => update({ screwJigHoleD })}
-              />
-            </>
           ) : null}
 
           {params.part === "bottom" ? (
             <p className="rounded-lg border border-[#ff6a1a]/30 bg-[#ff6a1a]/08 px-3 py-2 text-xs leading-relaxed text-[#1c2a36]">
-              足は浅いへこみ。背面スリット。SPK Ø{SPEAKER.d}・Ramsグリル＋内側フタ。
+              Shallow foot recesses, rear slit. Speaker Ø{SPEAKER.d}, grille plus inner lid.
             </p>
           ) : null}
 
-          {params.part !== "screws" && params.part !== "spkLid" ? (
+          {params.part !== "spkLid" ? (
             <>
               <Field
-                label="外R"
+                label="Outer R"
                 value={params.cornerRadius}
                 unit="mm"
                 min={2}
@@ -293,7 +260,7 @@ export function BodyApp() {
                 onChange={(cornerRadius) => update({ cornerRadius })}
               />
               <Field
-                label="ノブ穴径"
+                label="Knob hole Ø"
                 value={params.knobHoleD}
                 unit="mm"
                 min={6}
@@ -302,14 +269,14 @@ export function BodyApp() {
                 onChange={(knobHoleD) => update({ knobHoleD })}
               />
               <p className="rounded-lg border border-[#1c2a36]/10 bg-white/60 px-3 py-2 text-xs leading-relaxed text-[#314554]">
-                LCD座: {SCREEN.moduleW}×{SCREEN.moduleH} · 窓{" "}
-                {SCREEN.glassW}×{SCREEN.glassH} · FPC逃げあり（両面テープ止め）
+                LCD seat: {SCREEN.moduleW}×{SCREEN.moduleH} · window{" "}
+                {SCREEN.glassW}×{SCREEN.glassH} · FPC relief (double-sided tape)
                 <br />
                 LiPo: {BATTERY.part} {BATTERY.volts}V {BATTERY.mah}mAh ·{" "}
-                {BATTERY.leadOrder.join("·")} · 基板裏・両面
+                {BATTERY.leadOrder.join("·")} · under the PCB, taped
               </p>
               <Field
-                label="背面スリット幅"
+                label="Rear slit width"
                 value={params.bayW}
                 unit="mm"
                 min={48}
@@ -318,7 +285,7 @@ export function BodyApp() {
                 onChange={(bayW) => update({ bayW })}
               />
               <Field
-                label="背面スリット高さ"
+                label="Rear slit height"
                 value={params.bayH}
                 unit="mm"
                 min={6}
@@ -327,7 +294,7 @@ export function BodyApp() {
                 onChange={(bayH) => update({ bayH })}
               />
               <Field
-                label="挿入口座ぐり深さ"
+                label="Insert counterbore depth"
                 value={params.bayDepth}
                 unit="mm"
                 min={1}
@@ -336,7 +303,7 @@ export function BodyApp() {
                 onChange={(bayDepth) => update({ bayDepth })}
               />
               <Field
-                label="カットアウト公差"
+                label="Cutout tolerance"
                 value={params.cutoutTol}
                 unit="mm"
                 min={0.15}
@@ -348,10 +315,10 @@ export function BodyApp() {
               <Separator />
 
               <p className="text-[0.7rem] font-medium tracking-wide text-[#5a6b78] uppercase">
-                壁厚
+                Wall thickness
               </p>
               <Field
-                label="壁厚"
+                label="Wall"
                 value={params.wall}
                 unit="mm"
                 min={1.4}
@@ -360,7 +327,7 @@ export function BodyApp() {
                 onChange={(wall) => update({ wall })}
               />
               <Field
-                label="天面厚"
+                label="Top face"
                 value={params.face}
                 unit="mm"
                 min={1.4}
@@ -369,7 +336,7 @@ export function BodyApp() {
                 onChange={(face) => update({ face })}
               />
               <Field
-                label="底面厚"
+                label="Bottom"
                 value={params.bottom}
                 unit="mm"
                 min={1.4}
@@ -379,7 +346,7 @@ export function BodyApp() {
               />
 
               <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#1c2a36]/10 bg-white/60 px-3 py-2 text-sm">
-                <span>内部パーツ表示</span>
+                <span>Show internal parts</span>
                 <input
                   type="checkbox"
                   className="size-4 accent-[#ff6a1a]"
@@ -395,26 +362,17 @@ export function BodyApp() {
           <Separator />
 
           <p className="text-[0.7rem] font-medium tracking-wide text-[#5a6b78] uppercase">
-            書き出し
+            Export
           </p>
 
-          {params.part === "screws" ? (
-            <Button
-              className="w-full bg-[#1f5f74] text-white hover:bg-[#184a5c]"
-              disabled={busy !== null}
-              onClick={() => exportPart("screws")}
-            >
-              <Download />
-              {busy === "screws" ? "生成中…" : "ビス穴ジグ STL"}
-            </Button>
-          ) : params.part === "spkLid" ? (
+          {params.part === "spkLid" ? (
             <Button
               className="w-full bg-[#3a3a3a] text-white hover:bg-[#2a2a2a]"
               disabled={busy !== null}
               onClick={() => exportPart("spkLid")}
             >
               <Download />
-              {busy === "spkLid" ? "生成中…" : "スピーカー蓋 STL"}
+              {busy === "spkLid" ? "Generating…" : "Speaker lid STL"}
             </Button>
           ) : params.part === "bottom" ? (
             <div className="grid gap-2">
@@ -424,7 +382,7 @@ export function BodyApp() {
                 onClick={() => exportPart("bottom")}
               >
                 <Download />
-                {busy === "bottom" ? "生成中…" : "ボトム STL"}
+                {busy === "bottom" ? "Generating…" : "Bottom STL"}
               </Button>
               <Button
                 variant="outline"
@@ -433,7 +391,7 @@ export function BodyApp() {
                 onClick={() => exportPart("spkLid")}
               >
                 <Download />
-                {busy === "spkLid" ? "生成中…" : "スピーカー蓋 STL"}
+                {busy === "spkLid" ? "Generating…" : "Speaker lid STL"}
               </Button>
             </div>
           ) : params.part === "top" ? (
@@ -443,7 +401,7 @@ export function BodyApp() {
               onClick={() => exportPart("top")}
             >
               <Download />
-              {busy === "top" ? "生成中…" : "トップ STL"}
+              {busy === "top" ? "Generating…" : "Top STL"}
             </Button>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
@@ -453,7 +411,7 @@ export function BodyApp() {
                 onClick={() => exportPart("top")}
               >
                 <Download />
-                {busy === "top" ? "生成中…" : "トップ"}
+                {busy === "top" ? "Generating…" : "Top"}
               </Button>
               <Button
                 variant="outline"
@@ -461,7 +419,7 @@ export function BodyApp() {
                 onClick={() => exportPart("bottom")}
               >
                 <Download />
-                {busy === "bottom" ? "生成中…" : "ボトム"}
+                {busy === "bottom" ? "Generating…" : "Bottom"}
               </Button>
             </div>
           )}
@@ -473,7 +431,7 @@ export function BodyApp() {
             render={<Link href="/print/bottom-screws" />}
           >
             <Printer />
-            裏蓋ビス穴シート（黄）
+            Bottom lid screw-hole sheet (yellow)
           </Button>
           <Button
             variant="outline"
@@ -482,46 +440,38 @@ export function BodyApp() {
             render={<Link href="/print" />}
           >
             <Printer />
-            1:1 印刷テスト
+            1:1 print test
           </Button>
 
           <div className="rounded-lg bg-[#142029] px-3 py-3 text-xs leading-relaxed text-[#d7e0e8]">
-            <p className="mb-2 font-medium text-white">寸法メモ</p>
+            <p className="mb-2 font-medium text-white">Dimensions</p>
             <ul className="space-y-1 text-white/75">
               <li>
-                外装 {FM1_OUTER.width} × {FM1_OUTER.depth} ×{" "}
+                Outer {FM1_OUTER.width} × {FM1_OUTER.depth} ×{" "}
                 {FM1_OUTER.height} mm
               </li>
-              {params.part === "screws" ? (
+              {params.part === "spkLid" ? (
                 <>
                   <li>
-                    ジグ {params.screwJigThick} mm · 穴 φ
-                    {params.screwJigHoleD}
-                  </li>
-                  <li>穴 {PCB.screws.length}本 · PCBローカル</li>
-                </>
-              ) : params.part === "spkLid" ? (
-                <>
-                  <li>
-                    蓋 Ø{SPEAKER.lidD} · ビス2 · チャンバー{" "}
+                    Lid Ø{SPEAKER.lidD} · 2 screws · chamber{" "}
                     {SPEAKER.chamberH}
                   </li>
-                  <li>ユニット Ø{SPEAKER.d}</li>
+                  <li>Driver Ø{SPEAKER.d}</li>
                 </>
               ) : (
                 <>
                   <li>
-                    ノブ φ{params.knobHoleD} · 突起 {KNOB_PROTRUSION} mm
+                    Knob Ø{params.knobHoleD} · protrusion {KNOB_PROTRUSION} mm
                   </li>
                   <li>
-                    LCD座 {SCREEN.moduleW}×{SCREEN.moduleH} · 分割 Z≈
+                    LCD seat {SCREEN.moduleW}×{SCREEN.moduleH} · split Z≈
                     {dims.splitZ.toFixed(1)}
                   </li>
                   <li>
                     LiPo {BATTERY.part} {BATTERY.w}×{BATTERY.d}×{BATTERY.h}
                   </li>
                   <li>
-                    SPK Ø{SPEAKER.d} · 蓋 Ø{SPEAKER.lidD}・ビス2
+                    Speaker Ø{SPEAKER.d} · lid Ø{SPEAKER.lidD}, 2 screws
                   </li>
                 </>
               )}
@@ -530,18 +480,18 @@ export function BodyApp() {
 
           <details className="rounded-lg border border-[#1c2a36]/8 bg-white/50 px-3 py-2 text-sm text-[#314554]">
             <summary className="cursor-pointer font-medium text-[#142029]">
-              採寸メモ
+              Measurement notes
             </summary>
             <ul className="mt-2 space-y-1 text-xs">
-              <li>✓ 外寸 160.5 × 96.7 × 17.3</li>
-              <li>✓ SPK Ø28 · 内側フタ Ø30・ビス2</li>
-              <li>✓ LCD互換 31.5×33.72 · 座ぐり＋FPC逃げ · 窓R3.5</li>
-              <li>✓ シリコンキー／12BTN／OCT フランジ座</li>
-              <li>✓ LiPo DTP704060 3.7V 2000mAh · NTC/−/+ · 基板裏</li>
-              <li>✓ 足は浅いへこみのみ</li>
+              <li>✓ Outer 160.5 × 96.7 × 17.3</li>
+              <li>✓ Speaker Ø28 · inner lid Ø30, 2 screws</li>
+              <li>✓ LCD 31.5×33.72 · counterbore + FPC relief · window R3.5</li>
+              <li>✓ Silicone keys / 12 buttons / OCT flange seat</li>
+              <li>✓ LiPo DTP704060 3.7V 2000mAh · NTC/−/+ · under the PCB</li>
+              <li>✓ Feet: shallow recesses only</li>
             </ul>
             <p className="mt-2 text-[0.65rem] text-[#5a6b78]">
-              まだ: {OUTER_TODO[0]}
+              Open: {OUTER_TODO[0]}
             </p>
           </details>
         </div>
