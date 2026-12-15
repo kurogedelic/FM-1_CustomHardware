@@ -255,14 +255,14 @@ export function BodyViewer({ params }: { params: BodyParams }) {
         {/* Manual look only — no auto-spin */}
         <OrbitControls
           makeDefault
-          enablePan={false}
+          enablePan
           minDistance={0.1}
           maxDistance={0.6}
           autoRotate={false}
         />
       </Canvas>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 text-[0.7rem] text-neutral-400 sm:p-4">
-        Drag to rotate · scroll to zoom · settings at top right
+        Drag rotate · right-drag pan · scroll zoom · settings at top right
       </div>
     </div>
   );

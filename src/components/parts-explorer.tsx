@@ -45,6 +45,19 @@ const LAYER: Record<PartId | "PCB", number> = {
   G: 6,
 };
 
+type VisibilityId = PartId | "PCB";
+
+const ALL_VISIBLE: Record<VisibilityId, boolean> = {
+  A: true,
+  B: true,
+  C: true,
+  D: true,
+  E: true,
+  F: true,
+  G: true,
+  PCB: true,
+};
+
 type Geoms = Partial<Record<"A" | "B" | "C" | "G", THREE.BufferGeometry>>;
 
 function useGeometries(): Geoms {
@@ -141,12 +154,14 @@ function Scene({
   onSelect,
   onHover,
   explode,
+  visible,
 }: {
   selected: PartId | null;
   hovered: PartId | null;
   onSelect: (id: PartId) => void;
   onHover: (id: PartId | null) => void;
   explode: number;
+  visible: Record<VisibilityId, boolean>;
 }) {
   const geoms = useGeometries();
   const { pcbTopFromBottomOuter } = stackHeights(DEFAULT_BODY);
@@ -167,33 +182,27 @@ function Scene({
       rotation={[-Math.PI / 2, 0, 0]}
       position={[-FM1_OUTER.width / 2, 0, FM1_OUTER.depth / 2]}
     >
-      {geoms.B && (
+      {visible.B && geoms.B ? (
         <Part id="B" z={z("B")} opacity={0.9} {...common}>
-          {(m) => (
-          <mesh geometry={geoms.B} material={m} />
-          )}
+          {(m) => <mesh geometry={geoms.B} material={m} />}
         </Part>
-      )}
-      {geoms.A && (
+      ) : null}
+      {visible.A && geoms.A ? (
         <Part id="A" z={z("A")} opacity={0.9} {...common}>
-          {(m) => (
-          <mesh geometry={geoms.A} material={m} />
-          )}
+          {(m) => <mesh geometry={geoms.A} material={m} />}
         </Part>
-      )}
-      {geoms.C && (
+      ) : null}
+      {visible.C && geoms.C ? (
         <Part
           id="C"
           z={z("C")}
           position={[spk.x, spk.y, DEFAULT_BODY.bottom + 0.9]}
           {...common}
         >
-          {(m) => (
-          <mesh geometry={geoms.C} material={m} />
-          )}
+          {(m) => <mesh geometry={geoms.C} material={m} />}
         </Part>
-      )}
-      {geoms.G && (
+      ) : null}
+      {visible.G && geoms.G ? (
         <Part
           id="G"
           z={z("G")}
@@ -201,86 +210,105 @@ function Scene({
           {...common}
         >
           {(m) => (
-          <mesh
-            geometry={geoms.G}
-            material={m}
-            rotation={insert.rotation}
-          />
+            <mesh
+              geometry={geoms.G}
+              material={m}
+              rotation={insert.rotation}
+            />
           )}
         </Part>
-      )}
-      <Part
-        id="F"
-        z={z("F")}
-        position={[spk.x, spk.y, DEFAULT_BODY.bottom + SPEAKER.h / 2]}
-        {...common}
-      >
-        {(m) => (
-        <mesh rotation={[Math.PI / 2, 0, 0]} material={m}>
-          <cylinderGeometry args={[SPEAKER.d / 2, SPEAKER.d / 2, SPEAKER.h, 40]} />
-        </mesh>
-        )}
-      </Part>
-      <Part
-        id="E"
-        z={z("E")}
-        position={[
-          bat.x,
-          bat.y,
-          pcbTopFromBottomOuter - PCB.thick - BATTERY.h / 2,
-        ]}
-        {...common}
-      >
-        {(m) => (
-        <mesh material={m}>
-          <boxGeometry args={[BATTERY.w, BATTERY.d, BATTERY.h]} />
-        </mesh>
-        )}
-      </Part>
-      <Part
-        id="D"
-        z={z("D")}
-        position={[scr.x, scr.y, pcbTopFromBottomOuter + SCREEN.thick / 2 + 0.2]}
-        {...common}
-      >
-        {(m) => (
-        <mesh material={m}>
-          <boxGeometry args={[SCREEN.moduleW, SCREEN.moduleH, SCREEN.thick]} />
-        </mesh>
-        )}
-      </Part>
-      {/* PCB: context only — rounded corners match PCB.cornerR */}
-      <mesh
-        position={[pcb.x, pcb.y, pcbTopFromBottomOuter - PCB.thick + z("PCB")]}
-      >
-        <extrudeGeometry
-          args={[
-            (() => {
-              const s = new THREE.Shape();
-              const w = PCB.width;
-              const h = PCB.depth;
-              const r = PCB.cornerR;
-              s.moveTo(-w / 2 + r, -h / 2);
-              s.lineTo(w / 2 - r, -h / 2);
-              s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-              s.lineTo(w / 2, h / 2 - r);
-              s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-              s.lineTo(-w / 2 + r, h / 2);
-              s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-              s.lineTo(-w / 2, -h / 2 + r);
-              s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-              return s;
-            })(),
-            { depth: PCB.thick, bevelEnabled: false, curveSegments: 12 },
+      ) : null}
+      {visible.F ? (
+        <Part
+          id="F"
+          z={z("F")}
+          position={[spk.x, spk.y, DEFAULT_BODY.bottom + SPEAKER.h / 2]}
+          {...common}
+        >
+          {(m) => (
+            <mesh rotation={[Math.PI / 2, 0, 0]} material={m}>
+              <cylinderGeometry
+                args={[SPEAKER.d / 2, SPEAKER.d / 2, SPEAKER.h, 40]}
+              />
+            </mesh>
+          )}
+        </Part>
+      ) : null}
+      {visible.E ? (
+        <Part
+          id="E"
+          z={z("E")}
+          position={[
+            bat.x,
+            bat.y,
+            pcbTopFromBottomOuter - PCB.thick - BATTERY.h / 2,
           ]}
-        />
-        <meshStandardMaterial
-          color="#1f7a45"
-          roughness={0.55}
-          transparent
-          opacity={selected ? 0.25 : 1}
-        />
-      </mesh>
+          {...common}
+        >
+          {(m) => (
+            <mesh material={m}>
+              <boxGeometry args={[BATTERY.w, BATTERY.d, BATTERY.h]} />
+            </mesh>
+          )}
+        </Part>
+      ) : null}
+      {visible.D ? (
+        <Part
+          id="D"
+          z={z("D")}
+          position={[
+            scr.x,
+            scr.y,
+            pcbTopFromBottomOuter + SCREEN.thick / 2 + 0.2,
+          ]}
+          {...common}
+        >
+          {(m) => (
+            <mesh material={m}>
+              <boxGeometry
+                args={[SCREEN.moduleW, SCREEN.moduleH, SCREEN.thick]}
+              />
+            </mesh>
+          )}
+        </Part>
+      ) : null}
+      {visible.PCB ? (
+        <mesh
+          position={[
+            pcb.x,
+            pcb.y,
+            pcbTopFromBottomOuter - PCB.thick + z("PCB"),
+          ]}
+        >
+          <extrudeGeometry
+            args={[
+              (() => {
+                const s = new THREE.Shape();
+                const w = PCB.width;
+                const h = PCB.depth;
+                const r = PCB.cornerR;
+                s.moveTo(-w / 2 + r, -h / 2);
+                s.lineTo(w / 2 - r, -h / 2);
+                s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+                s.lineTo(w / 2, h / 2 - r);
+                s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+                s.lineTo(-w / 2 + r, h / 2);
+                s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+                s.lineTo(-w / 2, -h / 2 + r);
+                s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+                return s;
+              })(),
+              { depth: PCB.thick, bevelEnabled: false, curveSegments: 12 },
+            ]}
+          />
+          <meshStandardMaterial
+            color="#1f7a45"
+            roughness={0.55}
+            transparent
+            opacity={selected ? 0.25 : 1}
+          />
+        </mesh>
+      ) : null}
     </group>
   );
 }
@@ -289,7 +317,13 @@ export function PartsExplorer() {
   const [selected, setSelected] = useState<PartId | null>(null);
   const [hovered, setHovered] = useState<PartId | null>(null);
   const [explode, setExplode] = useState(12);
+  const [visible, setVisible] =
+    useState<Record<VisibilityId, boolean>>(ALL_VISIBLE);
   const info = PARTS_TABLE.find((p) => p.id === selected) ?? null;
+
+  const toggle = (id: VisibilityId) => {
+    setVisible((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
@@ -308,6 +342,7 @@ export function PartsExplorer() {
               onSelect={setSelected}
               onHover={setHovered}
               explode={explode}
+              visible={visible}
             />
           </group>
           <ContactShadows
@@ -320,7 +355,7 @@ export function PartsExplorer() {
           <Environment preset="city" />
           <OrbitControls
             makeDefault
-            enablePan={false}
+            enablePan
             target={[0, 0.025, 0]}
             minDistance={0.1}
             maxDistance={0.7}
@@ -337,7 +372,7 @@ export function PartsExplorer() {
           />
         </label>
         <p className="pointer-events-none absolute right-4 top-3 text-xs text-neutral-400">
-          Drag to rotate · click to select
+          Drag rotate · right-drag pan · scroll zoom
         </p>
       </div>
 
@@ -345,21 +380,73 @@ export function PartsExplorer() {
         <ul className="overflow-hidden rounded-2xl border border-[#e4e0da] bg-white text-sm">
           {PARTS_TABLE.map((p) => (
             <li key={p.id}>
-              <button
-                type="button"
-                onClick={() => setSelected(selected === p.id ? null : p.id)}
-                onMouseEnter={() => setHovered(p.id)}
-                onMouseLeave={() => setHovered(null)}
-                className={`flex w-full gap-2 border-b border-[#eeebe5] px-3 py-2 text-left last:border-b-0 ${
-                  selected === p.id ? "bg-[#ffe9d9] text-neutral-900" : "hover:bg-[#f7f5f1]"
+              <div
+                className={`flex w-full items-center gap-2 border-b border-[#eeebe5] px-3 py-2 last:border-b-0 ${
+                  selected === p.id ? "bg-[#ffe9d9] text-neutral-900" : ""
                 }`}
               >
-                <span className="w-4 text-neutral-400">{p.id}</span>
-                <span>{p.name}</span>
-              </button>
+                <input
+                  type="checkbox"
+                  className="size-3.5 shrink-0 accent-[#ff6a1a]"
+                  checked={visible[p.id]}
+                  aria-label={`Show ${p.name}`}
+                  onChange={() => toggle(p.id)}
+                  onClick={(e) => e.stopPropagation()}
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelected(selected === p.id ? null : p.id)}
+                  onMouseEnter={() => setHovered(p.id)}
+                  onMouseLeave={() => setHovered(null)}
+                  className="flex min-w-0 flex-1 gap-2 text-left hover:opacity-80"
+                >
+                  <span className="w-4 text-neutral-400">{p.id}</span>
+                  <span className="truncate">{p.name}</span>
+                </button>
+              </div>
             </li>
           ))}
+          <li>
+            <div className="flex w-full items-center gap-2 px-3 py-2">
+              <input
+                type="checkbox"
+                className="size-3.5 shrink-0 accent-[#1f7a45]"
+                checked={visible.PCB}
+                aria-label="Show PCB"
+                onChange={() => toggle("PCB")}
+              />
+              <span className="w-4 text-neutral-400">·</span>
+              <span className="text-neutral-600">PCB</span>
+            </div>
+          </li>
         </ul>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="flex-1 rounded-xl border border-[#e4e0da] bg-white px-2 py-1.5 text-xs text-neutral-600 hover:bg-[#f7f5f1]"
+            onClick={() => setVisible({ ...ALL_VISIBLE })}
+          >
+            Show all
+          </button>
+          <button
+            type="button"
+            className="flex-1 rounded-xl border border-[#e4e0da] bg-white px-2 py-1.5 text-xs text-neutral-600 hover:bg-[#f7f5f1]"
+            onClick={() =>
+              setVisible({
+                A: false,
+                B: false,
+                C: false,
+                D: false,
+                E: false,
+                F: false,
+                G: false,
+                PCB: false,
+              })
+            }
+          >
+            Hide all
+          </button>
+        </div>
         <div className="min-h-24 rounded-2xl border border-[#e4e0da] bg-white p-4 text-sm">
           {info ? (
             <>
@@ -370,7 +457,9 @@ export function PartsExplorer() {
               <p className="mt-1 text-neutral-500">{info.note}</p>
             </>
           ) : (
-            <p className="text-neutral-500">Select a part to see its part number and specs.</p>
+            <p className="text-neutral-500">
+              Toggle parts on the left. Click a name to select.
+            </p>
           )}
         </div>
       </div>

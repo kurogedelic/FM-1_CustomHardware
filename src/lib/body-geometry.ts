@@ -366,11 +366,17 @@ function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
   const slitW = p.bayW + 2 * p.cutoutTol;
   const slitH = rearSlitH(p);
   const slitR = Math.min(p.bayCornerR, slitW / 2, slitH / 2);
-  // Rounded through-slit (extrude along Y through the rear wall)
+  /**
+   * Rounded through-slit. Extrude in +Z, then rotateX(+π/2) so +Z maps to −Y
+   * (into the housing). Start just outside the rear face so the cutter spans
+   * the full wall — rotateX(−π/2) previously extruded outward and left a
+   * filled-looking recess.
+   */
   const slitShape = roundedRect(slitW, slitH, slitR);
-  const slit = extrude(slitShape, p.wall + 1.6, 0, 20);
-  slit.rotateX(-Math.PI / 2);
-  slit.translate(bayX, D + 0.1, bayZ);
+  const slitDepth = p.wall + 2.4;
+  const slit = extrude(slitShape, slitDepth, 0, 20);
+  slit.rotateX(Math.PI / 2);
+  slit.translate(bayX, D + 0.4, bayZ);
   brush = portEvaluator.evaluate(brush, new Brush(slit), SUBTRACTION);
 
   const rebateD = Math.max(1.2, p.bayDepth);
@@ -384,9 +390,10 @@ function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
     rebateH,
     Math.min(p.bayCornerR + 0.6, rw / 2, rebateH / 2),
   );
-  const rebate = extrude(rebateShape, rebateD + 0.2, 0, 20);
-  rebate.rotateX(-Math.PI / 2);
-  rebate.translate(bayX, D - p.wall + 0.05, (rz0 + rz1) / 2);
+  const rebate = extrude(rebateShape, rebateD + 0.4, 0, 20);
+  rebate.rotateX(Math.PI / 2);
+  // From just outside the inner wall face, cut inward (−Y)
+  rebate.translate(bayX, D - p.wall + 0.2, (rz0 + rz1) / 2);
   brush = portEvaluator.evaluate(brush, new Brush(rebate), SUBTRACTION);
 
   brush.prepareGeometry();
