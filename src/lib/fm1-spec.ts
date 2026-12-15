@@ -63,6 +63,10 @@ export function pcbScrewLocals() {
  * Compat module (owner find): 1.54″ 240×240 “A11” — overall 31.50×33.72,
  * glass 30.12×33.12, AA 27.72², thick 1.93 (panel 1.43), FPC bottom 15+4 mm / 10-pin.
  * Outer cover opening stays owner-measured 38.5² on the stock shell look.
+ *
+ * Face through-hole is **square** (AA is 240×240) — do not use the tall glass
+ * outline or the window looks portrait. Module pocket under the face stays
+ * 31.50×33.72 so the board seats on a lip.
  */
 export const SCREEN = {
   cx: 61.1,
@@ -75,6 +79,10 @@ export const SCREEN = {
   moduleH: 33.72,
   glassW: 30.12,
   glassH: 33.12,
+  /**
+   * Face view cutout (square). AA 27.72 + ~1.2 mm margin; sits inside glass.
+   */
+  faceWindow: 30.0,
   /** Face window corner R (rounded opening). */
   windowR: 3.5,
   /** Active area (square). */
@@ -147,12 +155,23 @@ export const KNOBS = [
 
 /**
  * Rear I/O — looking at the back face, right → left:
- * LED window, power switch, USB-C, TRS MIDI, headphone (1.5 mm boss).
+ * LED window, power switch, USB-C, TRS MIDI, headphone.
  * Bay size from owner calipers on the recessed pocket.
+ * The insert plugs into the **bottom shell** from inside (flange → rebate);
+ * the top shell has no rear slit. Bay Z is shifted down to sit fully below
+ * the split. Port openings — tune after a fit print against a real PCB.
  */
 export const REAR = {
-  ledX: 33.8,
-  powerX: 37.05,
+  powerX: 37.85,
+  /** Power: 7 × 4.5 stadium (pill). */
+  powerW: 7.0,
+  powerH: 4.5,
+  powerR: 2.25,
+  /**
+   * Indicator: 4 mm from the LED-side edge of the power hole
+   * (powerX − powerW/2 − 4 = 30.35).
+   */
+  ledX: 37.85 - 7.0 / 2 - 4.0,
   usbX: 50.0,
   midiX: 63.25,
   audioX: 75.0,
@@ -161,10 +180,28 @@ export const REAR = {
   bayH: 8.7,
   bayDepth: 2.0,
   bayCornerR: 1.7,
-  /** Raised ring around headphone jack, beyond the bay floor. */
-  headphoneBoss: 1.5,
+  /**
+   * Raised ring around headphone on the outer face — a bit taller and one
+   * size larger around the Ø4 hole.
+   */
+  headphoneBoss: 2.0,
   /** Approximate bay center in FM1_REF X (mid of port cluster). */
   bayCx: (33.8 + 75.0) / 2,
+  /**
+   * Flange overhang beyond face (mm each side).
+   * Rebate is slit+2.4; with cutoutTol 0.5 that leaves ≈0.7/side around the flange.
+   */
+  flangeOverhang: 1.0,
+  /** Port openings in the printed insert. */
+  ledD: 1.5,
+  usbW: 9.0,
+  usbH: 3.4,
+  usbR: 1.0,
+  /** 3.5 mm jack panel holes. */
+  midiD: 4.0,
+  audioD: 4.0,
+  /** Boss OD around headphone (beyond audioD). */
+  audioBossOd: 6.0,
 };
 
 /**
@@ -248,7 +285,7 @@ export const BATTERY = {
   partHint: "DTP704060 · 3.7V 2000mAh · NTC/−/+ · under the PCB, double-sided tape",
 };
 
-export type BodyPart = "top" | "bottom" | "both" | "spkLid";
+export type BodyPart = "top" | "bottom" | "both" | "spkLid" | "ioInsert";
 
 export type BodyParams = {
   wall: number;
@@ -277,7 +314,8 @@ export const DEFAULT_BODY: BodyParams = {
   face: 1.6,
   bottom: 1.6,
   cornerRadius: OUTER_CORNER_R, // synced with OUTER_CORNER_R
-  cutoutTol: 0.35,
+  /** Loose enough for FDM + rear insert drop-in. */
+  cutoutTol: 0.5,
   knobHoleD: 7.0,
   lcdCover: 38.5,
   bayW: 54.1,
@@ -301,6 +339,7 @@ export const OUTER_TODO = [
   "Confirm knob hole pitch (PCB photo suggests right edge ≈146 mm)",
   "Measure PCB mounting holes (currently community values)",
   "Fine-tune the LiPo position (currently community XY)",
+  "Fit-check I/O insert openings against a real PCB (USB / MIDI / HP)",
 ] as const;
 
 export function clampBody(partial: Partial<BodyParams>): BodyParams {
@@ -325,11 +364,17 @@ export function clampBody(partial: Partial<BodyParams>): BodyParams {
     part:
       n.part === "top" ||
       n.part === "bottom" ||
-      n.part === "spkLid"
+      n.part === "spkLid" ||
+      n.part === "ioInsert"
         ? n.part
         : "both",
     showInternals: Boolean(n.showInternals),
   };
+}
+
+/** Local X of a rear port relative to bay center (insert / face coords). */
+export function rearPortLocalX(refX: number) {
+  return refX - REAR.bayCx;
 }
 
 /** Map community FM1_REF XY into our outer footprint. */

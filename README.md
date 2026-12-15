@@ -36,7 +36,7 @@ or build them yourself:
 
 1. Install [OpenSCAD](https://openscad.org/) and open `cad/fm1_body.scad`.
 2. In the Customizer, pick `part_to_print`:
-   `top | bottom | spk_lid | both`
+   `top | bottom | spk_lid | io_insert | both`
 3. Adjust tolerances for your printer, then render (F6) and export STL.
 4. Print, fit-check against your board, repair.
 
@@ -57,8 +57,9 @@ npm run dev     # http://127.0.0.1:4317
 | ID | Part | Notes |
 | --- | --- | --- |
 | A | Top shell | LCD seat, silicone seat, window R3.5 |
-| B | Bottom shell | Speaker, foot recesses, rear slits |
+| B | Bottom shell | Speaker, foot recesses, rear I/O pocket |
 | C | Speaker lid | Ø30, two screws, sealed |
+| G | I/O insert | Plugs into bottom from inside (estimated openings) |
 | D | LCD | HD154026C10 (1.54″ 240×240, "A11" class), 31.5 × 33.72 mm |
 | E | LiPo | DTP704060, 3.7 V 2000 mAh, NTC/−/+, under the board |
 | F | Speaker | SAMESKY CMS-28588N-L152A or compatible, Ø28 |

@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import {
   buildBottomShell,
+  buildIoInsert,
   buildSpeakerLid,
   buildTopShell,
+  ioInsertPose,
 } from "@/lib/body-geometry";
 import {
   BATTERY,
@@ -25,6 +27,7 @@ const COLORS: Record<PartId, string> = {
   A: "#ff6a1a",
   B: "#ff6a1a",
   C: "#3a3a3a",
+  G: "#2c2c2c",
   D: "#0b1220",
   E: "#4a5160",
   F: "#8a8f98",
@@ -39,9 +42,10 @@ const LAYER: Record<PartId | "PCB", number> = {
   PCB: 3,
   D: 4,
   A: 5,
+  G: 6,
 };
 
-type Geoms = Partial<Record<"A" | "B" | "C", THREE.BufferGeometry>>;
+type Geoms = Partial<Record<"A" | "B" | "C" | "G", THREE.BufferGeometry>>;
 
 function useGeometries(): Geoms {
   const [g, setG] = useState<Geoms>({});
@@ -52,6 +56,7 @@ function useGeometries(): Geoms {
         A: buildTopShell(DEFAULT_BODY),
         B: buildBottomShell(DEFAULT_BODY),
         C: buildSpeakerLid(DEFAULT_BODY),
+        G: buildIoInsert(DEFAULT_BODY),
       };
       if (dead) Object.values(next).forEach((x) => x?.dispose());
       else setG(next);
@@ -155,6 +160,7 @@ function Scene({
     BATTERY.yMin + BATTERY.d / 2,
   );
   const pcb = toOuter(PCB.xMin + PCB.width / 2, PCB.yMin + PCB.depth / 2);
+  const insert = ioInsertPose(DEFAULT_BODY);
 
   return (
     <group
@@ -184,6 +190,22 @@ function Scene({
         >
           {(m) => (
           <mesh geometry={geoms.C} material={m} />
+          )}
+        </Part>
+      )}
+      {geoms.G && (
+        <Part
+          id="G"
+          z={z("G")}
+          position={[insert.x, insert.y, insert.z]}
+          {...common}
+        >
+          {(m) => (
+          <mesh
+            geometry={geoms.G}
+            material={m}
+            rotation={insert.rotation}
+          />
           )}
         </Part>
       )}

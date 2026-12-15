@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import {
   buildBottomShell,
+  buildIoInsert,
   buildSpeakerLid,
   buildTopShell,
 } from "@/lib/body-geometry";
@@ -33,6 +34,7 @@ import {
   KNOB_PROTRUSION,
   OUTER_TODO,
   BATTERY,
+  REAR,
   SCREEN,
   SPEAKER,
   clampBody,
@@ -107,7 +109,7 @@ export function BodyApp() {
   };
 
   const exportPart = async (
-    part: "top" | "bottom" | "spkLid",
+    part: "top" | "bottom" | "spkLid" | "ioInsert",
   ) => {
     setBusy(part);
     try {
@@ -117,11 +119,15 @@ export function BodyApp() {
           ? buildTopShell(params)
           : part === "bottom"
             ? buildBottomShell(params)
-            : buildSpeakerLid(params);
+            : part === "ioInsert"
+              ? buildIoInsert(params)
+              : buildSpeakerLid(params);
       const name =
         part === "spkLid"
           ? "fm1-speaker-lid.stl"
-          : `fm1-body-${part}.stl`;
+          : part === "ioInsert"
+            ? "fm1-io-insert.stl"
+            : `fm1-body-${part}.stl`;
       downloadStl(geo, name);
       geo.dispose();
     } finally {
@@ -138,7 +144,9 @@ export function BodyApp() {
           ? "Bottom"
           : params.part === "spkLid"
             ? "Speaker lid"
-            : "";
+            : params.part === "ioInsert"
+              ? "I/O insert"
+              : "";
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#f1eee9]">
@@ -176,6 +184,7 @@ export function BodyApp() {
               <SelectItem value="top">Top only</SelectItem>
               <SelectItem value="bottom">Bottom only</SelectItem>
               <SelectItem value="spkLid">Speaker lid</SelectItem>
+              <SelectItem value="ioInsert">I/O insert</SelectItem>
             </SelectContent>
           </Select>
 
@@ -241,13 +250,72 @@ export function BodyApp() {
             </p>
           ) : null}
 
-          {params.part === "bottom" ? (
-            <p className="rounded-2xl border border-[#ff6a1a]/30 bg-[#ff6a1a]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
-              Shallow foot recesses, rear slit. Speaker Ø{SPEAKER.d}, grille plus inner lid.
+          {params.part === "ioInsert" ? (
+            <p className="rounded-2xl border border-[#2c2c2c]/25 bg-[#2c2c2c]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
+              Seats in the rear slit. Right→left: LED Ø{REAR.ledD}, power{" "}
+              {REAR.powerW}×{REAR.powerH}, USB-C {REAR.usbW}×{REAR.usbH}, MIDI
+              Ø{REAR.midiD}, headphone Ø{REAR.audioD} (+{REAR.headphoneBoss}{" "}
+              boss). Openings estimated — fit-check against the PCB.
             </p>
           ) : null}
 
-          {params.part !== "spkLid" ? (
+          {params.part === "bottom" ? (
+            <p className="rounded-2xl border border-[#ff6a1a]/30 bg-[#ff6a1a]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
+              Shallow foot recesses, rear I/O pocket (insert plugs in from inside). Speaker Ø{SPEAKER.d}, grille plus inner lid.
+            </p>
+          ) : null}
+
+          {params.part === "ioInsert" ? (
+            <>
+              <Field
+                label="Bay width"
+                value={params.bayW}
+                unit="mm"
+                min={48}
+                max={60}
+                step={0.1}
+                onChange={(bayW) => update({ bayW })}
+              />
+              <Field
+                label="Bay height"
+                value={params.bayH}
+                unit="mm"
+                min={6}
+                max={12}
+                step={0.1}
+                onChange={(bayH) => update({ bayH })}
+              />
+              <Field
+                label="Flange depth"
+                value={params.bayDepth}
+                unit="mm"
+                min={1}
+                max={3.5}
+                step={0.1}
+                onChange={(bayDepth) => update({ bayDepth })}
+              />
+              <Field
+                label="Face thickness (wall)"
+                value={params.wall}
+                unit="mm"
+                min={1.4}
+                max={2.8}
+                step={0.1}
+                onChange={(wall) => update({ wall })}
+              />
+              <Field
+                label="Cutout tolerance"
+                value={params.cutoutTol}
+                unit="mm"
+                min={0.15}
+                max={0.9}
+                step={0.05}
+                onChange={(cutoutTol) => update({ cutoutTol })}
+              />
+            </>
+          ) : null}
+
+          {params.part !== "spkLid" && params.part !== "ioInsert" ? (
             <>
               <Field
                 label="Outer R"
@@ -373,6 +441,15 @@ export function BodyApp() {
               <Download />
               {busy === "spkLid" ? "Generating…" : "Speaker lid STL"}
             </Button>
+          ) : params.part === "ioInsert" ? (
+            <Button
+              className="w-full bg-[#2c2c2c] text-white hover:bg-[#1a1a1a]"
+              disabled={busy !== null}
+              onClick={() => exportPart("ioInsert")}
+            >
+              <Download />
+              {busy === "ioInsert" ? "Generating…" : "I/O insert STL"}
+            </Button>
           ) : params.part === "bottom" ? (
             <div className="grid gap-2">
               <Button
@@ -420,6 +497,15 @@ export function BodyApp() {
                 <Download />
                 {busy === "bottom" ? "Generating…" : "Bottom"}
               </Button>
+              <Button
+                variant="outline"
+                className="sm:col-span-2"
+                disabled={busy !== null}
+                onClick={() => exportPart("ioInsert")}
+              >
+                <Download />
+                {busy === "ioInsert" ? "Generating…" : "I/O insert"}
+              </Button>
             </div>
           )}
 
@@ -437,6 +523,18 @@ export function BodyApp() {
                     {SPEAKER.chamberH}
                   </li>
                   <li>Driver Ø{SPEAKER.d}</li>
+                </>
+              ) : params.part === "ioInsert" ? (
+                <>
+                  <li>
+                    Face {params.bayW} × {params.bayH} · R{params.bayCornerR}
+                  </li>
+                  <li>
+                    Flange +{REAR.flangeOverhang * 2} · depth {params.bayDepth}
+                  </li>
+                  <li>
+                    Headphone boss Ø{REAR.audioBossOd} × {REAR.headphoneBoss}
+                  </li>
                 </>
               ) : (
                 <>

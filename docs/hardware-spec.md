@@ -22,11 +22,28 @@ Marketing size (161.5 × 96.5 × 28.6) includes knobs, feet and buttons.
 | Mount hole Ø | 2.6 |
 | Screws (reference frame XY) | (7.3, 89.0) (83.0, 89.0) (154.5, 89.0) (7.3, 44.5) (83.0, 44.5) (154.5, 44.5) |
 
+## Rear I/O insert
+
+Bay (owner calipers): 54.1 × 8.7 × 2 deep, R ≈ 1.7. The window and rebate live
+in the **bottom shell** only — plug the printed insert (`io_insert`) in from
+inside (flange seats in the rebate). Top shell has no rear slit. Bay centre is
+shifted down so the opening sits fully below the split (~Z 6.5 with defaults).
+
+Looking at the back, right → left (FM1_REF X, openings estimated):
+
+| Port | X | Opening |
+| --- | --- | --- |
+| LED | 30.35 | Ø1.5 (4 mm from power-hole edge) |
+| Power | 37.85 | 7.0 × 4.5 pill |
+| USB-C | 50.0 | 9.0 × 3.4 |
+| TRS MIDI | 63.25 | Ø4.0 |
+| Headphone | 75.0 | Ø4.0 + boss Ø6 × 2.0 outside |
+
 ## Compatible parts
 
 | Part | Spec |
 | --- | --- |
-| LCD | HD154026C10 — 1.54″ 240×240 "A11" module, 31.50 × 33.72 overall, glass 30.12 × 33.12, active 27.72², 1.93 thick, 10-pin FPC from the bottom edge |
+| LCD | HD154026C10 — 1.54″ 240×240 "A11" module, 31.50 × 33.72 overall, glass 30.12 × 33.12, active 27.72², face window **30×30** (square), 1.93 thick, 10-pin FPC from the bottom edge |
 | LiPo | DTP704060, 3.7 V 2000 mAh, NTC / − / +, mounted under the board |
 | Speaker | SAMESKY CMS-28588N-L152A or compatible, Ø28 |
 

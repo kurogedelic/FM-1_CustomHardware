@@ -11,15 +11,19 @@
 // ==============================================================================
 
 /* [Part] */
-part_to_print = "both"; // [both, top, bottom, spk_lid]
+part_to_print = "both"; // [both, top, bottom, spk_lid, io_insert, test_front, test_back, test_port]
 explode = 8; // [0:1:40]
+
+/* [Quick fit tests] */
+// Thin coupons for overlay / insert fit — print fast, check against the real unit.
+test_t = 1.2; // [0.8:0.1:2.0]
 
 /* [Shell] */
 wall = 1.6; // [1.2:0.1:3.2]
 face = 1.6; // [1.2:0.1:3.2]
 bottom = 1.6; // [1.2:0.1:3.2]
 corner_r = 14.0; // [2:0.5:20]
-cutout_tol = 0.35; // [0.1:0.05:1.0]
+cutout_tol = 0.5; // [0.1:0.05:1.0]  // loose for FDM + rear insert
 knob_hole_d = 7.0; // [5.5:0.1:9]
 boss_id = 2.2; // [1.6:0.1:3.2]
 boss_od = 5.4; // [4.5:0.1:8]
@@ -84,13 +88,12 @@ module hollow(h, floor_t) {
 
 module face_cutouts() {
     tol = cutout_tol;
-    // Compat LCD glass window (module seats on lip; pocket carved below)
-    LCD_GW = 30.12;
-    LCD_GH = 33.12;
+    // Square face window (240×240 AA). Module pocket under the face stays tall.
+    LCD_FACE = 30.0;
     LCD_R = 3.5;
-    translate([ox(61.10) - (LCD_GW + 2*tol)/2, oy(70.20) - (LCD_GH + 2*tol)/2, -0.1])
+    translate([ox(61.10) - (LCD_FACE + 2*tol)/2, oy(70.20) - (LCD_FACE + 2*tol)/2, -0.1])
         linear_extrude(height=face + 0.4)
-            rrect2d(LCD_GW + 2*tol, LCD_GH + 2*tol, LCD_R);
+            rrect2d(LCD_FACE + 2*tol, LCD_FACE + 2*tol, LCD_R);
     // keys (owner 148.6 x 34.5 R5.2)
     translate([ox(81.00) - (148.6 + 2*tol)/2, oy(24.25) - (34.5 + 2*tol)/2, -0.1])
         linear_extrude(height=face + 0.4)
@@ -107,9 +110,7 @@ module face_cutouts() {
     for (pt = KNOBS)
         translate([ox(pt[0]), oy(pt[1]), -0.1])
             cylinder(d=knob_hole_d, h=face + 0.4);
-    // LED
-    translate([ox(33.80), oy(92.5), -0.1])
-        cylinder(d=2.2, h=face + 0.4);
+    // No face LED — status LED is on the rear I/O insert only.
 }
 
 // Rear bay: owner 54.1 x 8.7 x 2 deep, R≈1.7
@@ -117,20 +118,48 @@ module face_cutouts() {
 BAY_W = 54.1;
 BAY_H = 8.7;
 BAY_D = 2.0;
+BAY_R = 1.7;
 BAY_CX = (33.8 + 75.0) / 2;
+BAY_FLANGE_OH = 1.0; // rebate is slit+2.4 → ~0.55/side clearance
+// Port openings (estimated — tune after a fit print)
+REAR_POWER_X = 37.85;
+REAR_POWER_W = 7.0;
+REAR_POWER_H = 4.5;
+REAR_POWER_R = 2.25; // pill / stadium
+// Indicator: 4 mm from LED-side edge of power hole
+REAR_LED_X = REAR_POWER_X - REAR_POWER_W/2 - 4.0; // 30.35
+REAR_USB_X = 50.0;
+REAR_MIDI_X = 63.25;
+REAR_AUDIO_X = 75.0;
+REAR_LED_D = 1.5;
+REAR_USB_W = 9.0;
+REAR_USB_H = 3.4;
+REAR_USB_R = 1.0;
+REAR_MIDI_D = 4.0;
+REAR_AUDIO_D = 4.0;
+REAR_AUDIO_BOSS_OD = 6.0;
+REAR_AUDIO_BOSS_H = 2.0;
 
-// Single rear slit for a separately printed I/O insert (no per-port holes)
-module rear_insert_slit() {
-    bay_z = OUTER_H / 2;
-    slit_w = BAY_W + 2*cutout_tol;
-    slit_h = BAY_H + 2*cutout_tol;
+function rear_lx(ref_x) = ref_x - BAY_CX;
+
+// Rear I/O pocket — bottom shell only.
+// Insert plugs in from inside the bottom (flange → rebate); top has no slit.
+// Bay sits fully below split_z (owner 54.1×8.7 window, shifted down to fit).
+function rear_slit_h() = BAY_H + 2*cutout_tol;
+function rear_slit_w() = BAY_W + 2*cutout_tol;
+function rear_bay_z() = split_z - 0.35 - rear_slit_h()/2;
+
+module rear_insert_pocket_bottom() {
+    slit_w = rear_slit_w();
+    slit_h = rear_slit_h();
+    bay_z = rear_bay_z();
     translate([
         ox(BAY_CX) - slit_w/2,
         OUTER_D - wall - 0.2,
         bay_z - slit_h/2
     ])
         cube([slit_w, wall + 1.0, slit_h]);
-    // Inner rebate for insert seat
+    // Inner rebate for insert flange (from inside)
     rebate_d = max(1.2, BAY_D);
     translate([
         ox(BAY_CX) - (slit_w + 2.4)/2,
@@ -138,6 +167,64 @@ module rear_insert_slit() {
         bay_z - (slit_h + 2.4)/2
     ])
         cube([slit_w + 2.4, rebate_d + 0.2, slit_h + 2.4]);
+}
+
+module rear_port_cutouts(h) {
+    // Local XY: X along bay width, Y along bay height; through +Z
+    translate([rear_lx(REAR_LED_X), 0, -0.1])
+        cylinder(d=REAR_LED_D, h=h + 0.2);
+    translate([
+        rear_lx(REAR_POWER_X) - REAR_POWER_W/2,
+        -REAR_POWER_H/2,
+        -0.1
+    ])
+        linear_extrude(height=h + 0.2)
+            rrect2d(REAR_POWER_W, REAR_POWER_H, REAR_POWER_R);
+    translate([
+        rear_lx(REAR_USB_X) - REAR_USB_W/2,
+        -REAR_USB_H/2,
+        -0.1
+    ])
+        linear_extrude(height=h + 0.2)
+            rrect2d(REAR_USB_W, REAR_USB_H, REAR_USB_R);
+    translate([rear_lx(REAR_MIDI_X), 0, -0.1])
+        cylinder(d=REAR_MIDI_D, h=h + 0.2);
+    translate([rear_lx(REAR_AUDIO_X), 0, -0.1])
+        cylinder(d=REAR_AUDIO_D, h=h + 0.2);
+}
+
+// Printable I/O insert: face fills the bottom slit, flange seats in the rebate.
+// Assembly: plug into the bottom shell from inside (not a top-slide glue-in,
+// not a mid-split sandwich). Local Z=0 at outer face, +Z toward inside.
+module io_insert() {
+    face_t = wall;
+    flange_t = max(1.0, BAY_D);
+    flange_w = BAY_W + 2*BAY_FLANGE_OH;
+    flange_h = BAY_H + 2*BAY_FLANGE_OH;
+    flange_r = BAY_R + BAY_FLANGE_OH*0.4;
+    total_t = face_t + flange_t;
+    difference() {
+        union() {
+            linear_extrude(height=face_t)
+                rrect2d(BAY_W, BAY_H, BAY_R);
+            translate([
+                (BAY_W - flange_w)/2,
+                (BAY_H - flange_h)/2,
+                face_t
+            ])
+                linear_extrude(height=flange_t)
+                    rrect2d(flange_w, flange_h, flange_r);
+            // Headphone boss on outer face
+            translate([
+                BAY_W/2 + rear_lx(REAR_AUDIO_X),
+                BAY_H/2,
+                -REAR_AUDIO_BOSS_H
+            ])
+                cylinder(d=REAR_AUDIO_BOSS_OD, h=REAR_AUDIO_BOSS_H + 0.02);
+        }
+        translate([BAY_W/2, BAY_H/2, -REAR_AUDIO_BOSS_H])
+            rear_port_cutouts(total_t + REAR_AUDIO_BOSS_H);
+    }
 }
 
 module tube_boss(x, y, z0, h, id, od) {
@@ -198,7 +285,7 @@ module top_shell() {
                         rrect2d(ww, hh, win[4] + sil_f*0.45);
             }
         }
-        rear_insert_slit();
+        // no rear I/O slit — insert lives in the bottom shell
     }
     boss_h = max(3.2, pcb_to_face - 0.3);
     for (pt = PCB_SCREWS)
@@ -235,7 +322,7 @@ module bottom_shell() {
                 cylinder(d=6.8, h=min(1.2, bottom - 0.2));
             }
         }
-        rear_insert_slit();
+        rear_insert_pocket_bottom();
         // rubber feet: shallow blind pockets only (no through-holes)
         FEET_D = 13.1;
         feet_in = 18.5;
@@ -317,15 +404,96 @@ module speaker_lid() {
     }
 }
 
+// --- Quick-print fit coupons (thin) ------------------------------------------
+
+module test_front() {
+    // 1.2 mm faceplate overlay — LCD / keys / knobs / OCT against the real top
+    difference() {
+        linear_extrude(height=test_t)
+            rrect2d(OUTER_W, OUTER_D, corner_r);
+        // Reuse face_cutouts (extrudes face+0.4) — pierce the thin slab
+        translate([0, 0, -0.1])
+            face_cutouts();
+    }
+}
+
+module test_back() {
+    // Bottom rear-wall coupon: closed slit + rebate.
+    // Plug test_port in from the inside (flange → rebate), like the real bottom.
+    slit_w = rear_slit_w();
+    slit_h = rear_slit_h();
+    rebate_d = max(1.2, BAY_D);
+    pad = 4.0;
+    body_w = slit_w + 2.4 + 2*pad;
+    body_h = slit_h + 2.4 + 2*pad;
+    body_t = wall + rebate_d;
+    difference() {
+        translate([-body_w/2, 0, -body_h/2])
+            cube([body_w, body_t, body_h]);
+        translate([-slit_w/2, -0.2, -slit_h/2])
+            cube([slit_w, wall + 0.6, slit_h]);
+        translate([-(slit_w + 2.4)/2, wall, -(slit_h + 2.4)/2])
+            cube([slit_w + 2.4, rebate_d + 0.2, slit_h + 2.4]);
+    }
+}
+
+module test_port() {
+    // Same I/O insert, flattened for a quicker check print (still has flange + boss).
+    face_t = test_t;
+    flange_t = 1.0;
+    flange_w = BAY_W + 2*BAY_FLANGE_OH;
+    flange_h = BAY_H + 2*BAY_FLANGE_OH;
+    flange_r = BAY_R + BAY_FLANGE_OH*0.4;
+    total_t = face_t + flange_t;
+    difference() {
+        union() {
+            linear_extrude(height=face_t)
+                rrect2d(BAY_W, BAY_H, BAY_R);
+            translate([
+                (BAY_W - flange_w)/2,
+                (BAY_H - flange_h)/2,
+                face_t
+            ])
+                linear_extrude(height=flange_t)
+                    rrect2d(flange_w, flange_h, flange_r);
+            translate([
+                BAY_W/2 + rear_lx(REAR_AUDIO_X),
+                BAY_H/2,
+                -REAR_AUDIO_BOSS_H
+            ])
+                cylinder(d=REAR_AUDIO_BOSS_OD, h=REAR_AUDIO_BOSS_H + 0.02);
+        }
+        translate([BAY_W/2, BAY_H/2, -REAR_AUDIO_BOSS_H])
+            rear_port_cutouts(total_t + REAR_AUDIO_BOSS_H);
+    }
+}
+
 module assembly() {
     if (part_to_print == "spk_lid")
         speaker_lid();
+    else if (part_to_print == "io_insert")
+        io_insert();
+    else if (part_to_print == "test_front")
+        test_front();
+    else if (part_to_print == "test_back")
+        test_back();
+    else if (part_to_print == "test_port")
+        test_port();
     else {
         if (part_to_print == "bottom" || part_to_print == "both")
             bottom_shell();
         if (part_to_print == "top" || part_to_print == "both")
             translate([0, 0, part_to_print == "both" ? explode : 0])
                 top_shell();
+        if (part_to_print == "both")
+            // Preview: insert seated in the bottom rear pocket
+            translate([
+                ox(BAY_CX) - BAY_W/2,
+                OUTER_D,
+                rear_bay_z() - BAY_H/2
+            ])
+                rotate([90, 0, 0])
+                    io_insert();
     }
 }
 

@@ -17,6 +17,7 @@ import {
   SPEAKER,
   FEET,
   footCenters,
+  rearPortLocalX,
   stackHeights,
   toOuter,
 } from "./fm1-spec";
@@ -178,16 +179,11 @@ function finalize(parts: (THREE.BufferGeometry | null)[]) {
 function addFaceCutouts(shape: THREE.Shape, p: BodyParams) {
   const tol = p.cutoutTol;
 
-  // View hole ≤ glass so the module seats on a lip (compat 1.54″ A11)
+  // Square view hole (240×240 AA) — module pocket under the face is taller
   const screen = toOuter(SCREEN.cx, SCREEN.cy);
+  const win = SCREEN.faceWindow + 2 * tol;
   shape.holes.push(
-    holePath(
-      SCREEN.glassW + 2 * tol,
-      SCREEN.glassH + 2 * tol,
-      SCREEN.windowR,
-      screen.x,
-      screen.y,
-    ),
+    holePath(win, win, SCREEN.windowR, screen.x, screen.y),
   );
 
   const keys = toOuter(KEYS.cx, KEYS.cy);
@@ -216,8 +212,7 @@ function addFaceCutouts(shape: THREE.Shape, p: BodyParams) {
     shape.holes.push(circlePath(p.knobHoleD, x, y));
   }
 
-  const led = toOuter(REAR.ledX, 92.5);
-  shape.holes.push(circlePath(2.2, led.x, led.y));
+  // No face LED — status LED is on the rear I/O insert only.
 }
 
 export function buildTopShell(p: BodyParams): THREE.BufferGeometry {
@@ -256,7 +251,7 @@ export function buildTopShell(p: BodyParams): THREE.BufferGeometry {
   let geo = finalize(parts);
   geo = carveLcdPocket(geo, p, H);
   geo = carveSiliconeSeats(geo, p, H);
-  geo = carveRearInsertSlit(geo, p, { fromZ: splitZ, toZ: H });
+  // Rear I/O pocket is bottom-only — top stays closed.
   return geo;
 }
 
@@ -344,28 +339,36 @@ function carveLcdPocket(
   return out;
 }
 
+/** Slit height including cutout tolerance. */
+function rearSlitH(p: BodyParams) {
+  return p.bayH + 2 * p.cutoutTol;
+}
+
 /**
- * Rear wall: one slit for a separately printed I/O insert (not per-port holes).
- * Owner bay size 54.1×8.7 — slit is that window through the rear wall.
+ * Bay centre Z in the bottom shell — fully below split so the insert plugs
+ * into the bottom from inside (not mid-split sandwich).
  */
-function carveRearInsertSlit(
-  geo: THREE.BufferGeometry,
-  p: BodyParams,
-  _span: { fromZ: number; toZ: number },
-) {
-  const { depth: D, height: H } = FM1_OUTER;
-  const bayZ = H / 2;
+function rearBayZ(p: BodyParams) {
+  const { splitZ } = stackHeights(p);
+  return splitZ - 0.35 - rearSlitH(p) / 2;
+}
+
+/**
+ * Bottom rear wall: slit + inner rebate for the I/O insert.
+ * Owner bay 54.1×8.7 — window sits in the bottom half only.
+ */
+function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
+  const { depth: D } = FM1_OUTER;
+  const bayZ = rearBayZ(p);
   const { x: bayX } = toOuter(REAR.bayCx, 0);
   let brush = new Brush(geo);
 
   const slitW = p.bayW + 2 * p.cutoutTol;
-  const slitH = p.bayH + 2 * p.cutoutTol;
-  // Through the rear wall (+ tiny overlap so CSG cleans)
+  const slitH = rearSlitH(p);
   const slit = new THREE.BoxGeometry(slitW, p.wall + 1.6, slitH);
   slit.translate(bayX, D - p.wall / 2, bayZ);
   brush = portEvaluator.evaluate(brush, new Brush(slit), SUBTRACTION);
 
-  // Inner rebate so the printed insert can seat flush from inside
   const rebate = new THREE.BoxGeometry(
     slitW + 2.4,
     Math.max(1.2, p.bayDepth),
@@ -481,7 +484,7 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
 
   let geo = finalize(parts);
   geo = carveFootPockets(geo, p);
-  geo = carveRearInsertSlit(geo, p, { fromZ: 0, toZ: splitZ });
+  geo = carveRearInsertPocketBottom(geo, p);
   return geo;
 }
 
@@ -524,6 +527,73 @@ export function buildSpeakerLid(p: BodyParams): THREE.BufferGeometry {
   parts.push(extrude(wall, chamberH + 0.02, 0, seg));
 
   return finalize(parts);
+}
+
+/** Punch LED / power / USB-C / MIDI / headphone openings into an insert face. */
+function addRearPortHoles(shape: THREE.Shape) {
+  const ledX = rearPortLocalX(REAR.ledX);
+  const powerX = rearPortLocalX(REAR.powerX);
+  const usbX = rearPortLocalX(REAR.usbX);
+  const midiX = rearPortLocalX(REAR.midiX);
+  const audioX = rearPortLocalX(REAR.audioX);
+  shape.holes.push(circlePath(REAR.ledD, ledX, 0));
+  shape.holes.push(
+    holePath(REAR.powerW, REAR.powerH, REAR.powerR, powerX, 0),
+  );
+  shape.holes.push(holePath(REAR.usbW, REAR.usbH, REAR.usbR, usbX, 0));
+  shape.holes.push(circlePath(REAR.midiD, midiX, 0));
+  shape.holes.push(circlePath(REAR.audioD, audioX, 0));
+}
+
+/**
+ * Separately printed rear I/O insert.
+ * Local coords: XY = bay face (X along width, Y along height), Z = 0 at outer
+ * face, +Z toward the inside (flange). Seat into the shell slit + rebate.
+ */
+export function buildIoInsert(p: BodyParams): THREE.BufferGeometry {
+  const faceW = p.bayW;
+  const faceH = p.bayH;
+  const faceR = p.bayCornerR;
+  const faceT = p.wall;
+  const flangeT = Math.max(1.0, p.bayDepth);
+  const oh = REAR.flangeOverhang;
+  const flangeW = faceW + 2 * oh;
+  const flangeH = faceH + 2 * oh;
+  const flangeR = faceR + oh * 0.4;
+  const parts: (THREE.BufferGeometry | null)[] = [];
+  const seg = 28;
+
+  const face = roundedRect(faceW, faceH, faceR);
+  addRearPortHoles(face);
+  parts.push(extrude(face, faceT, 0, seg));
+
+  const flange = roundedRect(flangeW, flangeH, flangeR);
+  addRearPortHoles(flange);
+  parts.push(extrude(flange, flangeT, faceT, seg));
+
+  // Headphone boss on the outer face (beyond bay floor)
+  const audioX = rearPortLocalX(REAR.audioX);
+  const bossH = REAR.headphoneBoss;
+  const bossOd = REAR.audioBossOd;
+  const boss = new THREE.Shape();
+  boss.absarc(audioX, 0, bossOd / 2, 0, Math.PI * 2, false);
+  boss.holes.push(circlePath(REAR.audioD, audioX, 0));
+  parts.push(extrude(boss, bossH, -bossH, seg));
+
+  return finalize(parts);
+}
+
+/** World pose for the insert seated in the bottom rear pocket (outer face flush). */
+export function ioInsertPose(p: BodyParams) {
+  const { depth: D } = FM1_OUTER;
+  const { x: bayX } = toOuter(REAR.bayCx, 0);
+  return {
+    x: bayX,
+    y: D,
+    z: rearBayZ(p),
+    /** Map local Z (into housing) → shell −Y. */
+    rotation: [Math.PI / 2, 0, 0] as [number, number, number],
+  };
 }
 
 export function buildInternalPreview(p: BodyParams): THREE.Group {

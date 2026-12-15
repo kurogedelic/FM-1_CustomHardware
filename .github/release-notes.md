@@ -4,8 +4,9 @@ Printable STL files for the Doppel-1 replacement housing, exported from
 | File | Part |
 | --- | --- |
 | `fm1_top.stl` | Top shell (LCD seat, silicone seat) |
-| `fm1_bottom.stl` | Bottom shell (speaker well, feet, rear slit) |
+| `fm1_bottom.stl` | Bottom shell (speaker well, feet, rear I/O pocket) |
 | `fm1_spk_lid.stl` | Speaker lid (Ø30, 2 screws, sealed) |
+| `fm1_io_insert.stl` | Rear I/O insert (plugs into bottom from inside) |
 
 Outer size 160.5 × 96.7 × 17.3 mm (plastic shell only).
 

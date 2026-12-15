@@ -7,8 +7,10 @@ import * as THREE from "three";
 import {
   buildBottomShell,
   buildInternalPreview,
+  buildIoInsert,
   buildSpeakerLid,
   buildTopShell,
+  ioInsertPose,
 } from "@/lib/body-geometry";
 import { BodyParams, FM1_OUTER, SPEAKER, toOuter } from "@/lib/fm1-spec";
 
@@ -16,6 +18,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
   const [top, setTop] = useState<THREE.BufferGeometry | null>(null);
   const [bottom, setBottom] = useState<THREE.BufferGeometry | null>(null);
   const [lid, setLid] = useState<THREE.BufferGeometry | null>(null);
+  const [insert, setInsert] = useState<THREE.BufferGeometry | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,9 +41,31 @@ function ShellMeshes({ params }: { params: BodyParams }) {
           return;
         }
         clearShells();
+        setInsert((prev) => {
+          prev?.dispose();
+          return null;
+        });
         setLid((prev) => {
           prev?.dispose();
           return nextLid;
+        });
+        return;
+      }
+
+      if (params.part === "ioInsert") {
+        const nextInsert = buildIoInsert(params);
+        if (cancelled) {
+          nextInsert.dispose();
+          return;
+        }
+        clearShells();
+        setLid((prev) => {
+          prev?.dispose();
+          return null;
+        });
+        setInsert((prev) => {
+          prev?.dispose();
+          return nextInsert;
         });
         return;
       }
@@ -49,10 +74,13 @@ function ShellMeshes({ params }: { params: BodyParams }) {
       const nextBottom = params.part === "top" ? null : buildBottomShell(params);
       const showLid = params.part === "bottom" || params.part === "both";
       const nextLid = showLid ? buildSpeakerLid(params) : null;
+      const showInsert = params.part === "both" || params.part === "bottom";
+      const nextInsert = showInsert ? buildIoInsert(params) : null;
       if (cancelled) {
         nextTop?.dispose();
         nextBottom?.dispose();
         nextLid?.dispose();
+        nextInsert?.dispose();
         return;
       }
       setTop((prev) => {
@@ -66,6 +94,10 @@ function ShellMeshes({ params }: { params: BodyParams }) {
       setLid((prev) => {
         prev?.dispose();
         return nextLid;
+      });
+      setInsert((prev) => {
+        prev?.dispose();
+        return nextInsert;
       });
     };
     const id = window.setTimeout(run, 30);
@@ -97,10 +129,21 @@ function ShellMeshes({ params }: { params: BodyParams }) {
     [],
   );
 
+  const insertMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#2c2c2c",
+        roughness: 0.7,
+        metalness: 0.06,
+      }),
+    [],
+  );
+
   const internals = useMemo(() => {
     if (
       !params.showInternals ||
-      params.part === "spkLid"
+      params.part === "spkLid" ||
+      params.part === "ioInsert"
     ) {
       return null;
     }
@@ -114,10 +157,13 @@ function ShellMeshes({ params }: { params: BodyParams }) {
     return { x: spk.x, y: spk.y, z };
   }, [params]);
 
+  const insertPose = useMemo(() => ioInsertPose(params), [params]);
+
   useEffect(() => {
     return () => {
       shellMat.dispose();
       lidMat.dispose();
+      insertMat.dispose();
       internals?.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
           obj.geometry.dispose();
@@ -127,17 +173,17 @@ function ShellMeshes({ params }: { params: BodyParams }) {
         }
       });
     };
-  }, [shellMat, lidMat, internals]);
+  }, [shellMat, lidMat, insertMat, internals]);
 
   const aloneLid = params.part === "spkLid";
+  const aloneInsert = params.part === "ioInsert";
+  const alone = aloneLid || aloneInsert;
 
   return (
     <group
       rotation={[-Math.PI / 2, 0, 0]}
       position={
-        aloneLid
-          ? [0, 0, 0]
-          : [-FM1_OUTER.width / 2, 0, FM1_OUTER.depth / 2]
+        alone ? [0, 0, 0] : [-FM1_OUTER.width / 2, 0, FM1_OUTER.depth / 2]
       }
     >
       {bottom ? (
@@ -153,6 +199,20 @@ function ShellMeshes({ params }: { params: BodyParams }) {
           position={
             aloneLid ? [0, 0, 0] : [lidPose.x, lidPose.y, lidPose.z]
           }
+          castShadow
+          receiveShadow
+        />
+      ) : null}
+      {insert ? (
+        <mesh
+          geometry={insert}
+          material={insertMat}
+          position={
+            aloneInsert
+              ? [0, 0, 0]
+              : [insertPose.x, insertPose.y, insertPose.z]
+          }
+          rotation={aloneInsert ? [0, 0, 0] : insertPose.rotation}
           castShadow
           receiveShadow
         />

@@ -22,7 +22,7 @@ jobs:
         timeout-minutes: 30
         run: |
           mkdir -p dist
-          for part in top bottom spk_lid; do
+          for part in top bottom spk_lid io_insert; do
             xvfb-run -a openscad -D "part_to_print=\"$part\"" -D "explode=0" \
               -o "dist/fm1_${part}.stl" cad/fm1_body.scad
           done

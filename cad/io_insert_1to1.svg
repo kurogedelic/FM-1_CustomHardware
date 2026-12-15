@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="70mm"
+  height="42mm"
+  viewBox="0 0 70 42"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+  <!--
+    Doppel-1 rear I/O insert — 1:1 paper template
+    Print at 100% / “Actual size” (do not Fit to page).
+    View: outer face toward you (looking at the back of the unit).
+    Right → left: LED, power, USB-C, MIDI, headphone.
+    Source: REAR in src/lib/fm1-spec.ts / cad/fm1_body.scad
+  -->
+  <title>Doppel-1 I/O insert 1:1</title>
+  <desc>
+    Face 54.1 × 8.7 R1.7 mm. Port openings estimated — fit-check against PCB.
+  </desc>
+
+  <style type="text/css"><![CDATA[
+    .face { fill: #fff8f0; stroke: #111; stroke-width: 0.25; }
+    .flange { fill: none; stroke: #888; stroke-width: 0.2; stroke-dasharray: 1 0.6; }
+    .cut { fill: #111; stroke: none; }
+    .boss { fill: none; stroke: #111; stroke-width: 0.2; }
+    .label { fill: #333; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 1.8px; }
+    .title { fill: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 2.4px; font-weight: 600; }
+    .note { fill: #666; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 1.5px; }
+    .dim { fill: #444; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 1.6px; }
+    .scale { stroke: #111; stroke-width: 0.25; fill: none; }
+  ]]></style>
+
+  <!-- Drawing origin: face top-left at (7.95, 14). Center of face = (35, 18.35) -->
+  <!-- Face: 54.1 × 8.7. Flange OH 1 → flange 56.1 × 10.7 (fits rebate 57.2 × 11.8) -->
+
+  <g id="template" transform="translate(7.95, 14)">
+    <!-- Flange (dashed) — seat inside rebate -->
+    <rect
+      class="flange"
+      x="-1" y="-1"
+      width="56.1" height="10.7"
+      rx="2.1" ry="2.1"
+    />
+
+    <!-- Face outline -->
+    <rect
+      class="face"
+      x="0" y="0"
+      width="54.1" height="8.7"
+      rx="1.7" ry="1.7"
+    />
+
+    <!--
+      Ports: looking at back, SVG X increases left→right = device left→right.
+      localX = refX - bayCx; svgX = faceCx - localX = faceCx - (refX - bayCx)
+      bayCx = 54.4, faceCx = 27.05
+      svgX_center = 27.05 - (refX - 54.4) = 81.45 - refX
+    -->
+    <!-- LED Ø1.5 @ ref 30.35 (4 mm from power edge) → cx 51.1 -->
+    <circle class="cut" cx="51.1" cy="4.35" r="0.75" />
+    <!-- Power 7×4.5 pill @ ref 37.85 → cx 43.6 ; LED-side edge at 47.1 -->
+    <rect class="cut" x="40.1" y="2.1" width="7.0" height="4.5" rx="2.25" ry="2.25" />
+    <!-- USB-C 9.0×3.4 R1.0 @ ref 50.0 → cx 31.45 -->
+    <rect class="cut" x="26.95" y="2.65" width="9.0" height="3.4" rx="1.0" ry="1.0" />
+    <!-- MIDI Ø4.0 @ ref 63.25 → cx 18.2 -->
+    <circle class="cut" cx="18.2" cy="4.35" r="2.0" />
+    <!-- Headphone Ø4.0 + boss Ø6 × 2.0 @ ref 75.0 → cx 6.45 -->
+    <circle class="boss" cx="6.45" cy="4.35" r="3.0" />
+    <circle class="cut" cx="6.45" cy="4.35" r="2.0" />
+  </g>
+
+  <!-- Labels above face (same X as ports) -->
+  <text class="label" text-anchor="middle" x="14.4" y="12.2">HP</text>
+  <text class="label" text-anchor="middle" x="26.15" y="12.2">MIDI</text>
+  <text class="label" text-anchor="middle" x="39.4" y="12.2">USB-C</text>
+  <text class="label" text-anchor="middle" x="51.55" y="12.2">PWR</text>
+  <text class="label" text-anchor="middle" x="59.05" y="10.4">LED</text>
+
+  <!-- Title / print note -->
+  <text class="title" x="7.95" y="5.2">Doppel-1 I/O insert · 1:1</text>
+  <text class="note" x="7.95" y="7.8">Print 100% / Actual size · outer face toward you · plugs into bottom from inside</text>
+  <text class="note" x="7.95" y="9.8">Solid = openings · dashed = flange · ring = HP boss Ø6 × 2.0 out · LED = 4 mm from PWR edge</text>
+
+  <!-- Dimension callouts -->
+  <text class="dim" text-anchor="middle" x="35" y="28.2">54.1</text>
+  <line class="scale" x1="7.95" y1="26.2" x2="62.05" y2="26.2" />
+  <line class="scale" x1="7.95" y1="25.5" x2="7.95" y2="26.9" />
+  <line class="scale" x1="62.05" y1="25.5" x2="62.05" y2="26.9" />
+
+  <text class="dim" x="64.2" y="19.2">8.7</text>
+  <line class="scale" x1="63.2" y1="14" x2="63.2" y2="22.7" />
+  <line class="scale" x1="62.5" y1="14" x2="63.9" y2="14" />
+  <line class="scale" x1="62.5" y1="22.7" x2="63.9" y2="22.7" />
+
+  <!-- 10 mm scale bar -->
+  <g transform="translate(7.95, 32)">
+    <rect x="0" y="0" width="5" height="1.6" fill="#111" />
+    <rect x="5" y="0" width="5" height="1.6" fill="#fff" stroke="#111" stroke-width="0.2" />
+    <text class="dim" x="0" y="4.2">0</text>
+    <text class="dim" text-anchor="middle" x="5" y="4.2">5</text>
+    <text class="dim" text-anchor="end" x="10" y="4.2">10 mm</text>
+  </g>
+
+  <text class="note" x="7.95" y="40">cad/io_insert_1to1.svg · cutouts from REAR in fm1-spec / fm1_body.scad</text>
+</svg>
