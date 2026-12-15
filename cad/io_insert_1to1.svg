@@ -64,7 +64,7 @@
     <rect class="cut" x="26.95" y="2.65" width="9.0" height="3.4" rx="1.0" ry="1.0" />
     <!-- MIDI Ø4.0 @ ref 63.25 → cx 18.2 -->
     <circle class="cut" cx="18.2" cy="4.35" r="2.0" />
-    <!-- Headphone Ø4.0 + boss Ø6 × 2.0 @ ref 75.0 → cx 6.45 -->
+    <!-- Headphone Ø4.0 + boss Ø6 × 0.2 @ ref 75.0 → cx 6.45 -->
     <circle class="boss" cx="6.45" cy="4.35" r="3.0" />
     <circle class="cut" cx="6.45" cy="4.35" r="2.0" />
   </g>
@@ -79,7 +79,7 @@
   <!-- Title / print note -->
   <text class="title" x="7.95" y="5.2">Doppel-1 I/O insert · 1:1</text>
   <text class="note" x="7.95" y="7.8">Print 100% / Actual size · outer face toward you · plugs into bottom from inside</text>
-  <text class="note" x="7.95" y="9.8">Solid = openings · dashed = flange · ring = HP boss Ø6 × 2.0 out · LED = 4 mm from PWR edge</text>
+  <text class="note" x="7.95" y="9.8">Solid = openings · dashed = flange · ring = HP boss Ø6 × 0.2 out · LED = 4 mm from PWR edge</text>
 
   <!-- Dimension callouts -->
   <text class="dim" text-anchor="middle" x="35" y="28.2">54.1</text>

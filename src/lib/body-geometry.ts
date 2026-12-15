@@ -16,6 +16,7 @@ import {
   SILICONE,
   SPEAKER,
   FEET,
+  cavityCornerR,
   footCenters,
   rearPortLocalX,
   stackHeights,
@@ -229,14 +230,9 @@ export function buildTopShell(p: BodyParams): THREE.BufferGeometry {
   // Side walls (ring)
   if (wallH > 0.2) {
     const wall = roundedRect(W, D, p.cornerRadius, W / 2, D / 2);
+    const cavR = cavityCornerR(p.cornerRadius, p.wall);
     wall.holes.push(
-      holePath(
-        W - 2 * p.wall,
-        D - 2 * p.wall,
-        Math.max(0.2, p.cornerRadius - p.wall),
-        W / 2,
-        D / 2,
-      ),
+      holePath(W - 2 * p.wall, D - 2 * p.wall, cavR, W / 2, D / 2),
     );
     parts.push(extrude(wall, wallH, splitZ));
   }
@@ -344,37 +340,53 @@ function rearSlitH(p: BodyParams) {
   return p.bayH + 2 * p.cutoutTol;
 }
 
+/** Roof thickness above the rear slit inside the bottom shell (mm). */
+const REAR_ROOF = 1.2;
+
 /**
- * Bay centre Z in the bottom shell — fully below split so the insert plugs
- * into the bottom from inside (not mid-split sandwich).
+ * Bay centre Z in the bottom shell — fully below split with a real roof so
+ * the insert plugs in from inside (closed hole, not an open U).
  */
 function rearBayZ(p: BodyParams) {
   const { splitZ } = stackHeights(p);
-  return splitZ - 0.35 - rearSlitH(p) / 2;
+  return splitZ - REAR_ROOF - rearSlitH(p) / 2;
 }
 
 /**
- * Bottom rear wall: slit + inner rebate for the I/O insert.
+ * Bottom rear wall: rounded slit + inner rebate for the I/O insert.
  * Owner bay 54.1×8.7 — window sits in the bottom half only.
  */
 function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
   const { depth: D } = FM1_OUTER;
+  const { splitZ } = stackHeights(p);
   const bayZ = rearBayZ(p);
   const { x: bayX } = toOuter(REAR.bayCx, 0);
   let brush = new Brush(geo);
 
   const slitW = p.bayW + 2 * p.cutoutTol;
   const slitH = rearSlitH(p);
-  const slit = new THREE.BoxGeometry(slitW, p.wall + 1.6, slitH);
-  slit.translate(bayX, D - p.wall / 2, bayZ);
+  const slitR = Math.min(p.bayCornerR, slitW / 2, slitH / 2);
+  // Rounded through-slit (extrude along Y through the rear wall)
+  const slitShape = roundedRect(slitW, slitH, slitR);
+  const slit = extrude(slitShape, p.wall + 1.6, 0, 20);
+  slit.rotateX(-Math.PI / 2);
+  slit.translate(bayX, D + 0.1, bayZ);
   brush = portEvaluator.evaluate(brush, new Brush(slit), SUBTRACTION);
 
-  const rebate = new THREE.BoxGeometry(
-    slitW + 2.4,
-    Math.max(1.2, p.bayDepth),
-    slitH + 2.4,
+  const rebateD = Math.max(1.2, p.bayDepth);
+  const rw = slitW + 2.4;
+  const rh = slitH + 1.6;
+  const rz0 = Math.max(0.4, bayZ - rh / 2);
+  const rz1 = Math.min(splitZ - 0.15, bayZ + rh / 2);
+  const rebateH = Math.max(0.5, rz1 - rz0);
+  const rebateShape = roundedRect(
+    rw,
+    rebateH,
+    Math.min(p.bayCornerR + 0.6, rw / 2, rebateH / 2),
   );
-  rebate.translate(bayX, D - p.wall - Math.max(1.2, p.bayDepth) / 2, bayZ);
+  const rebate = extrude(rebateShape, rebateD + 0.2, 0, 20);
+  rebate.rotateX(-Math.PI / 2);
+  rebate.translate(bayX, D - p.wall + 0.05, (rz0 + rz1) / 2);
   brush = portEvaluator.evaluate(brush, new Brush(rebate), SUBTRACTION);
 
   brush.prepareGeometry();
@@ -416,17 +428,12 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
   }
   parts.push(extrude(floor, p.bottom, 0));
 
-  // Side walls
+  // Side walls — cavity R sized for PCB corners (not outerR−wall)
   if (wallH > 0.2) {
     const wall = roundedRect(W, D, p.cornerRadius, W / 2, D / 2);
+    const cavR = cavityCornerR(p.cornerRadius, p.wall);
     wall.holes.push(
-      holePath(
-        W - 2 * p.wall,
-        D - 2 * p.wall,
-        Math.max(0.2, p.cornerRadius - p.wall),
-        W / 2,
-        D / 2,
-      ),
+      holePath(W - 2 * p.wall, D - 2 * p.wall, cavR, W / 2, D / 2),
     );
     parts.push(extrude(wall, wallH, p.bottom));
   }
@@ -463,6 +470,7 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
 
   // Mating lip step on rim
   if (wallH > 1.2) {
+    const cavR = cavityCornerR(p.cornerRadius, p.wall);
     const lip = roundedRect(
       W - 1.2,
       D - 1.2,
@@ -474,7 +482,7 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
       holePath(
         W - 2 * p.wall - 1.1,
         D - 2 * p.wall - 1.1,
-        Math.max(0.2, p.cornerRadius - p.wall - 0.55),
+        Math.max(0.2, cavR - 0.55),
         W / 2,
         D / 2,
       ),
@@ -623,12 +631,11 @@ export function buildInternalPreview(p: BodyParams): THREE.Group {
     roughness: 0.7,
   });
 
-  const pcb = new THREE.Mesh(
-    new THREE.BoxGeometry(PCB.width, PCB.depth, PCB.thick),
-    pcbMat,
-  );
+  const pcbShape = roundedRect(PCB.width, PCB.depth, PCB.cornerR);
+  const pcbGeo = extrude(pcbShape, PCB.thick, 0, 16);
+  const pcb = new THREE.Mesh(pcbGeo, pcbMat);
   const pcbPos = toOuter(PCB.xMin + PCB.width / 2, PCB.yMin + PCB.depth / 2);
-  pcb.position.set(pcbPos.x, pcbPos.y, pcbTopFromBottomOuter - PCB.thick / 2);
+  pcb.position.set(pcbPos.x, pcbPos.y, pcbTopFromBottomOuter - PCB.thick);
   g.add(pcb);
 
   const keys = new THREE.Mesh(

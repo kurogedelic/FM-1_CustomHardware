@@ -26,8 +26,11 @@ Marketing size (161.5 × 96.5 × 28.6) includes knobs, feet and buttons.
 
 Bay (owner calipers): 54.1 × 8.7 × 2 deep, R ≈ 1.7. The window and rebate live
 in the **bottom shell** only — plug the printed insert (`io_insert`) in from
-inside (flange seats in the rebate). Top shell has no rear slit. Bay centre is
-shifted down so the opening sits fully below the split (~Z 6.5 with defaults).
+inside (flange seats in the rebate). Top shell has no rear slit. Opening is a
+**rounded** closed hole with ~1.2 mm roof under the split (not an open U).
+
+Inner cavity corner R is capped near PCB corner R (+1 mm) so a square-ish board
+does not collide with a large outer-derived fillet.
 
 Looking at the back, right → left (FM1_REF X, openings estimated):
 
@@ -37,7 +40,7 @@ Looking at the back, right → left (FM1_REF X, openings estimated):
 | Power | 37.85 | 7.0 × 4.5 pill |
 | USB-C | 50.0 | 9.0 × 3.4 |
 | TRS MIDI | 63.25 | Ø4.0 |
-| Headphone | 75.0 | Ø4.0 + boss Ø6 × 2.0 outside |
+| Headphone | 75.0 | Ø4.0 + boss Ø6 × 0.2 outside |
 
 ## Compatible parts
 

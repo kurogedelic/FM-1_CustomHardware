@@ -35,6 +35,7 @@ export const PCB = {
   width: 156.5,
   depth: 91.0,
   thick: 1.6,
+  /** Board corner radius — square tips will not clear a large inner fillet. */
   cornerR: 5.5,
   holeD: 2.6,
   /**
@@ -180,11 +181,8 @@ export const REAR = {
   bayH: 8.7,
   bayDepth: 2.0,
   bayCornerR: 1.7,
-  /**
-   * Raised ring around headphone on the outer face — a bit taller and one
-   * size larger around the Ø4 hole.
-   */
-  headphoneBoss: 2.0,
+  /** Raised ring around headphone — just enough to feel (~0.2 mm). */
+  headphoneBoss: 0.2,
   /** Approximate bay center in FM1_REF X (mid of port cluster). */
   bayCx: (33.8 + 75.0) / 2,
   /**
@@ -375,6 +373,16 @@ export function clampBody(partial: Partial<BodyParams>): BodyParams {
 /** Local X of a rear port relative to bay center (insert / face coords). */
 export function rearPortLocalX(refX: number) {
   return refX - REAR.bayCx;
+}
+
+/**
+ * Inner cavity corner R. Keep this close to PCB.cornerR (+ clearance), not
+ * outerR − wall — a large fillet eats the square board corners.
+ */
+export function cavityCornerR(outerCornerR: number, wall: number) {
+  const fromWall = Math.max(0.2, outerCornerR - wall);
+  const forPcb = PCB.cornerR + 1.0;
+  return Math.min(fromWall, forPcb);
 }
 
 /** Map community FM1_REF XY into our outer footprint. */

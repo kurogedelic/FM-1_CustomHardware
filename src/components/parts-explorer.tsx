@@ -249,11 +249,31 @@ function Scene({
         </mesh>
         )}
       </Part>
-      {/* PCB: context only, not part of the parts list */}
+      {/* PCB: context only — rounded corners match PCB.cornerR */}
       <mesh
-        position={[pcb.x, pcb.y, pcbTopFromBottomOuter - PCB.thick / 2 + z("PCB")]}
+        position={[pcb.x, pcb.y, pcbTopFromBottomOuter - PCB.thick + z("PCB")]}
       >
-        <boxGeometry args={[PCB.width, PCB.depth, PCB.thick]} />
+        <extrudeGeometry
+          args={[
+            (() => {
+              const s = new THREE.Shape();
+              const w = PCB.width;
+              const h = PCB.depth;
+              const r = PCB.cornerR;
+              s.moveTo(-w / 2 + r, -h / 2);
+              s.lineTo(w / 2 - r, -h / 2);
+              s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+              s.lineTo(w / 2, h / 2 - r);
+              s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+              s.lineTo(-w / 2 + r, h / 2);
+              s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+              s.lineTo(-w / 2, -h / 2 + r);
+              s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+              return s;
+            })(),
+            { depth: PCB.thick, bevelEnabled: false, curveSegments: 12 },
+          ]}
+        />
         <meshStandardMaterial
           color="#1f7a45"
           roughness={0.55}
