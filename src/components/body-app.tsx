@@ -72,7 +72,7 @@ function Field({
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
         <Label className="text-[0.8rem]">{label}</Label>
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {value.toFixed(2)}
           {unit}
         </span>
@@ -141,7 +141,7 @@ export function BodyApp() {
             : "";
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#d7e0e8]">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#f1eee9]">
       {/* Full-bleed 3D — the main thing */}
       <div className="absolute inset-0">
         <BodyViewer params={params} />
@@ -149,13 +149,13 @@ export function BodyApp() {
 
       {/* Minimal chrome */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4">
-        <div className="pointer-events-auto rounded-xl border border-[#1c2a36]/10 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-md">
-          <p className="font-mono text-base font-semibold leading-none text-neutral-900">
+        <div className="pointer-events-auto rounded-2xl border border-[#e4e0da] bg-white/85 px-3 py-2 shadow-sm backdrop-blur-md">
+          <p className="text-base font-semibold leading-none text-neutral-900">
             <a href="/" className="hover:underline">
               Doppel-1
             </a>
           </p>
-          <p className="mt-1 font-mono text-[0.65rem] tracking-wide text-neutral-500">
+          <p className="mt-1 text-[0.65rem] tracking-wide text-neutral-500">
             /viewer · {partLabel}
             {pending ? " · …" : ""}
           </p>
@@ -168,7 +168,7 @@ export function BodyApp() {
               update({ part: (v || "both") as BodyParams["part"] })
             }
           >
-            <SelectTrigger className="h-10 w-[9.5rem] border-[#1c2a36]/10 bg-white/80 backdrop-blur-md sm:w-[11rem]">
+            <SelectTrigger className="h-10 w-[9.5rem] rounded-xl border-[#e4e0da] bg-white/85 backdrop-blur-md sm:w-[11rem]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -185,8 +185,8 @@ export function BodyApp() {
             size="icon"
             className={
               settingsOpen
-                ? "bg-[#142029] text-white hover:bg-[#243542]"
-                : "border-[#1c2a36]/10 bg-white/80 backdrop-blur-md"
+                ? "bg-[#3b3a37] text-white hover:bg-[#524f4b]"
+                : "border-[#e4e0da] bg-white/85 backdrop-blur-md"
             }
             aria-expanded={settingsOpen}
             aria-label={settingsOpen ? "Close settings" : "Open settings"}
@@ -201,7 +201,7 @@ export function BodyApp() {
       {settingsOpen ? (
         <button
           type="button"
-          className="absolute inset-0 z-30 bg-[#0f1a24]/25 lg:bg-transparent"
+          className="absolute inset-0 z-30 bg-[#3b3a37]/20 lg:bg-transparent"
           aria-label="Close settings"
           onClick={() => setSettingsOpen(false)}
         />
@@ -209,17 +209,17 @@ export function BodyApp() {
 
       {/* Collapsible tools / settings */}
       <aside
-        className={`absolute top-0 right-0 z-40 flex h-full w-full max-w-[22rem] flex-col border-l border-[#1c2a36]/10 bg-white/95 shadow-[-12px_0_40px_-24px_rgba(20,32,41,0.45)] backdrop-blur-md transition-transform duration-300 ease-out sm:max-w-[24rem] ${
+        className={`absolute top-0 right-0 z-40 flex h-full w-full max-w-[22rem] flex-col border-l border-[#e4e0da] bg-[#fbfaf8]/95 shadow-[-12px_0_40px_-24px_rgba(59,58,55,0.3)] backdrop-blur-md transition-transform duration-300 ease-out sm:max-w-[24rem] ${
           settingsOpen ? "translate-x-0" : "translate-x-full"
         }`}
         aria-hidden={!settingsOpen}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#1c2a36]/8 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-[#e4e0da] px-4 py-3">
           <div>
-            <h2 className="font-mono text-base font-semibold text-neutral-900">
+            <h2 className="text-base font-semibold text-neutral-900">
               Settings and tools
             </h2>
-            <p className="font-mono text-[0.7rem] text-neutral-500">
+            <p className="text-[0.7rem] text-neutral-500">
               For checking only. Source of truth: cad/fm1_body.scad
             </p>
           </div>
@@ -236,13 +236,13 @@ export function BodyApp() {
 
         <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
           {params.part === "spkLid" ? (
-            <p className="rounded-lg border border-[#3a3a3a]/25 bg-[#3a3a3a]/08 px-3 py-2 text-xs leading-relaxed text-[#1c2a36]">
+            <p className="rounded-2xl border border-[#3a3a3a]/25 bg-[#3a3a3a]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
               Ø{SPEAKER.lidD}, 2 screws, sealed. Flat relief on the boss side.
             </p>
           ) : null}
 
           {params.part === "bottom" ? (
-            <p className="rounded-lg border border-[#ff6a1a]/30 bg-[#ff6a1a]/08 px-3 py-2 text-xs leading-relaxed text-[#1c2a36]">
+            <p className="rounded-2xl border border-[#ff6a1a]/30 bg-[#ff6a1a]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
               Shallow foot recesses, rear slit. Speaker Ø{SPEAKER.d}, grille plus inner lid.
             </p>
           ) : null}
@@ -267,7 +267,7 @@ export function BodyApp() {
                 step={0.1}
                 onChange={(knobHoleD) => update({ knobHoleD })}
               />
-              <p className="rounded-lg border border-[#1c2a36]/10 bg-white/60 px-3 py-2 text-xs leading-relaxed text-[#314554]">
+              <p className="rounded-2xl border border-[#e4e0da] bg-white/60 px-3 py-2 text-xs leading-relaxed text-neutral-600">
                 LCD seat: {SCREEN.moduleW}×{SCREEN.moduleH} · window{" "}
                 {SCREEN.glassW}×{SCREEN.glassH} · FPC relief (double-sided tape)
                 <br />
@@ -313,7 +313,7 @@ export function BodyApp() {
 
               <Separator />
 
-              <p className="text-[0.7rem] font-medium tracking-wide text-[#5a6b78] uppercase">
+              <p className="text-[0.7rem] font-medium tracking-wide text-neutral-400 uppercase">
                 Wall thickness
               </p>
               <Field
@@ -344,7 +344,7 @@ export function BodyApp() {
                 onChange={(bottom) => update({ bottom })}
               />
 
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#1c2a36]/10 bg-white/60 px-3 py-2 text-sm">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[#e4e0da] bg-white/60 px-3 py-2 text-sm">
                 <span>Show internal parts</span>
                 <input
                   type="checkbox"
@@ -360,7 +360,7 @@ export function BodyApp() {
 
           <Separator />
 
-          <p className="text-[0.7rem] font-medium tracking-wide text-[#5a6b78] uppercase">
+          <p className="text-[0.7rem] font-medium tracking-wide text-neutral-400 uppercase">
             Export
           </p>
 
@@ -423,9 +423,9 @@ export function BodyApp() {
             </div>
           )}
 
-          <div className="rounded-lg bg-[#142029] px-3 py-3 text-xs leading-relaxed text-[#d7e0e8]">
-            <p className="mb-2 font-medium text-white">Dimensions</p>
-            <ul className="space-y-1 text-white/75">
+          <div className="rounded-2xl bg-[#f1eee9] px-4 py-3 text-xs leading-relaxed text-neutral-600">
+            <p className="mb-2 font-medium text-neutral-800">Dimensions</p>
+            <ul className="space-y-1 text-neutral-500">
               <li>
                 Outer {FM1_OUTER.width} × {FM1_OUTER.depth} ×{" "}
                 {FM1_OUTER.height} mm
@@ -458,8 +458,8 @@ export function BodyApp() {
             </ul>
           </div>
 
-          <details className="rounded-lg border border-[#1c2a36]/8 bg-white/50 px-3 py-2 text-sm text-[#314554]">
-            <summary className="cursor-pointer font-medium text-[#142029]">
+          <details className="rounded-2xl border border-[#e4e0da] bg-white/50 px-3 py-2 text-sm text-neutral-600">
+            <summary className="cursor-pointer font-medium text-neutral-800">
               Measurement notes
             </summary>
             <ul className="mt-2 space-y-1 text-xs">
@@ -470,7 +470,7 @@ export function BodyApp() {
               <li>✓ LiPo DTP704060 3.7V 2000mAh · NTC/−/+ · under the PCB</li>
               <li>✓ Feet: shallow recesses only</li>
             </ul>
-            <p className="mt-2 text-[0.65rem] text-[#5a6b78]">
+            <p className="mt-2 text-[0.65rem] text-neutral-400">
               Open: {OUTER_TODO[0]}
             </p>
           </details>
