@@ -1,0 +1,17 @@
+Doppel-1 is licensed per component. Full texts are in the LICENSES/ directory.
+
+  Hardware designs, CAD, measurements, documentation
+    cad/**, docs/**, README.md, CONTRIBUTING.md, NOTICE.md,
+    src/lib/fm1-spec.ts (dimension data)
+    -> Creative Commons Attribution-ShareAlike 4.0 International
+       (CC-BY-SA-4.0)  LICENSES/CC-BY-SA-4.0.txt
+
+  Software (companion web viewer and generators)
+    src/** (except dimension data above), config files
+    -> MIT  LICENSES/MIT.txt
+
+Commercial use is allowed under both licenses. Anyone may build, sell,
+repair, or modify these designs, provided attribution is kept and
+derivative designs are shared under the same terms (CC-BY-SA-4.0).
+
+Third-party material and its terms: see NOTICE.md.

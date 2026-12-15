@@ -1,0 +1,366 @@
+/**
+ * Doppel-1 — calibrated FM-1 body / PCB coordinates (mm).
+ *
+ * Open clone / maintenance / drop-in shell for the M-VAVE FM-1.
+ * Outer size: owner calipers on the plastic shell only
+ * (no knobs / feet / protruding buttons). Published marketing size
+ * 161.5 × 96.5 × 28.6 includes those protrusions.
+ * Panel XY / cutouts / screw map: adapted from the CC BY-SA 4.0 measurements in
+ * sgmk/FM-1-Parametric-Vintage-Case-for-Lasercutting and the FM-1 Developers’ Wiki teardown.
+ * Not affiliated with M-VAVE / Cuvave.
+ */
+
+export const FM1_OUTER = {
+  width: 160.5,
+  depth: 96.7,
+  height: 17.3,
+} as const;
+
+/**
+ * Outer corner R. Owner said ~2× the first 6mm guess (=12).
+ * Tracker photos still look a bit fuller than R12 arcs → use 14 for now.
+ */
+export const OUTER_CORNER_R = 14;
+
+/** Community faceplate reference frame used for cutout centers. */
+export const FM1_REF = {
+  width: 162,
+  depth: 97,
+} as const;
+
+export const PCB = {
+  /** PCB origin in FM1_REF (community absolute frame). */
+  xMin: 2.75,
+  yMin: 3.0,
+  width: 156.5,
+  depth: 91.0,
+  thick: 1.6,
+  cornerR: 5.5,
+  holeD: 2.6,
+  /**
+   * Mounting holes in FM1_REF absolute XY (same frame as knobs/cutouts).
+   * NOT PCB-local — subtract xMin/yMin for board-relative coords.
+   */
+  screws: [
+    [7.3, 89.0],
+    [83.0, 89.0],
+    [154.5, 89.0],
+    [7.3, 44.5],
+    [83.0, 44.5],
+    [154.5, 44.5],
+  ] as const,
+};
+
+/** Screw centers in PCB-local XY (origin = PCB front-left / keyboard-left). */
+export function pcbScrewLocals() {
+  return PCB.screws.map(
+    ([x, y]) => [x - PCB.xMin, y - PCB.yMin] as [number, number],
+  );
+}
+
+/**
+ * Face window center still from community map.
+ * Compat module (owner find): 1.54″ 240×240 “A11” — overall 31.50×33.72,
+ * glass 30.12×33.12, AA 27.72², thick 1.93 (panel 1.43), FPC bottom 15+4 mm / 10-pin.
+ * Outer cover opening stays owner-measured 38.5² on the stock shell look.
+ */
+export const SCREEN = {
+  cx: 61.1,
+  cy: 70.2,
+  /** Owner: LCD cover outer, measured on assembled shell. */
+  bezelW: 38.5,
+  bezelH: 38.5,
+  /** Compat module overall (W×H). FPC exits the H- bottom edge. */
+  moduleW: 31.5,
+  moduleH: 33.72,
+  glassW: 30.12,
+  glassH: 33.12,
+  /** Face window corner R (rounded opening). */
+  windowR: 3.5,
+  /** Active area (square). */
+  lcdW: 27.72,
+  lcdH: 27.72,
+  /** AA inset from module top / left edges. */
+  aaInsetTop: 1.31,
+  aaInsetLeft: 1.89,
+  thick: 1.93,
+  panelThick: 1.43,
+  fpcLen: 15.0,
+  fpcTip: 4.0,
+  fpcTipW: 5.5,
+  pins: 10,
+  partHint: "HD154026C10 · 1.54″ 240×240 A11 · 31.50×33.72×1.93",
+};
+
+/** Knob shaft / cap protrusion above the outer face (owner calipers). */
+export const KNOB_PROTRUSION = 7.4;
+
+/** Owner exterior: key window 148.6 × 34.5, R5.2. Centers still from community map. */
+export const KEYS = {
+  cx: 81.0,
+  cy: 24.25,
+  w: 148.6,
+  h: 34.5,
+  r: 5.2,
+};
+
+/** Owner: 12 function buttons 63 × 23, R2.7. */
+export const OPTIONS = {
+  cx: 118.15,
+  cy: 58.65,
+  w: 63.0,
+  h: 23.0,
+  r: 2.7,
+};
+
+/** Owner: OCT 24.5 × 8.6, R1.2. */
+export const OCT = {
+  cx: 22.6,
+  cy: 51.3,
+  w: 24.5,
+  h: 8.6,
+  r: 1.2,
+};
+
+/**
+ * Silicone pad seats under the face (flange around each window).
+ * Depth leaves a thin outer lip; flange overhang is approximate until the
+ * real pad is measured.
+ */
+export const SILICONE = {
+  /** Extra XY beyond each face window for the pad flange. */
+  flange: 1.6,
+  /** Pocket depth into the face underside (mm). */
+  seatDepth: 1.15,
+} as const;
+
+export const KNOBS = [
+  [14.0, 81.0],
+  [31.0, 81.0],
+  [14.0, 64.0],
+  [31.0, 64.0],
+  [91.0, 81.0],
+  [109.0, 81.0],
+  [127.0, 81.0],
+  [145.0, 81.0],
+] as const;
+
+/**
+ * Rear I/O — looking at the back face, right → left:
+ * LED window, power switch, USB-C, TRS MIDI, headphone (1.5 mm boss).
+ * Bay size from owner calipers on the recessed pocket.
+ */
+export const REAR = {
+  ledX: 33.8,
+  powerX: 37.05,
+  usbX: 50.0,
+  midiX: 63.25,
+  audioX: 75.0,
+  portFaceY: 94.6,
+  bayW: 54.1,
+  bayH: 8.7,
+  bayDepth: 2.0,
+  bayCornerR: 1.7,
+  /** Raised ring around headphone jack, beyond the bay floor. */
+  headphoneBoss: 1.5,
+  /** Approximate bay center in FM1_REF X (mid of port cluster). */
+  bayCx: (33.8 + 75.0) / 2,
+};
+
+/**
+ * Stock-compatible: SAMESKY CMS-28588N-L152A family, Ø28 mm.
+ * Owner calipers on the swirl grille read ~27.7 (opening); pocket uses 28.
+ * Position: 23.4 from the right short edge (bottom outside, 鍵盤手前).
+ * Y ≈ mid-depth from tracker photo (~48).
+ *
+ * Inner lid matches stock: sealed Ø30 disc, 2 screws (not 3). Solid back —
+ * sound exits the floor grille. No PCB-boss scallop (that looked “chipped”).
+ */
+export const SPEAKER = {
+  /** REF X so toOuter ≈ width − 23.4 (right side). */
+  cx: FM1_OUTER.width - 23.4 - (FM1_OUTER.width - FM1_REF.width) / 2,
+  cy: 48.0,
+  d: 28.0,
+  h: 4.2,
+  fromRightShortEdge: 23.4,
+  partHint: "SAMESKY CMS-28588N-L152A compat Ø28",
+  /** Stock retainer / chamber lid OD. */
+  lidD: 30.0,
+  lidThick: 1.4,
+  /** Sealed rear chamber depth over the capsule (mm). */
+  chamberH: 3.8,
+  /** Screw holes in lid (match bottom well bosses). */
+  lidHoleD: 2.3,
+  /** Small tabs around the 2 lid screws (outside the Ø30 disc). */
+  earOd: 7.0,
+  /**
+   * Two bosses like stock. Angles clear the right-mid PCB screw (~−12°).
+   * Ring sits just outside the Ø30 disc so screws don’t pierce the capsule.
+   */
+  bossAnglesDeg: [90, 270] as const,
+  bossRingR: 16.5,
+};
+
+/**
+ * Owner: rubber feet Ø13.1, ~17.8 from outer edge to center.
+ * Tracker photo of the closed bottom confirms ~18–22 mm from edges
+ * (not R-center offset — that reading made feet too far out).
+ */
+export const FEET = {
+  d: 13.1,
+  /** Axis-aligned inset from each outer edge to foot center (mm). */
+  insetFromEdge: 18.5,
+} as const;
+
+/** Foot centers in outer XY. */
+export function footCenters(_cornerRadius?: number) {
+  const inset = FEET.insetFromEdge;
+  const { width: W, depth: D } = FM1_OUTER;
+  return [
+    [inset, inset],
+    [W - inset, inset],
+    [inset, D - inset],
+    [W - inset, D - inset],
+  ] as const;
+}
+
+/**
+ * Owner pack: DTP704060 pouch · 3.7 V · 2000 mAh.
+ * Naming ≈ 7.0 × 40 × 60 mm. Mounted on the PCB underside with double-sided
+ * tape. Lead order from the pack: NTC · − · + (three-wire).
+ * XY still from community battery bay — refine when the pack is on the board.
+ */
+export const BATTERY = {
+  xMin: 94.3,
+  yMin: 9.0,
+  /** Pack length (mm). */
+  w: 60.0,
+  /** Pack width (mm). */
+  d: 40.0,
+  /** Pack thickness (mm). */
+  h: 7.0,
+  volts: 3.7,
+  mah: 2000,
+  part: "DTP704060",
+  /** Wire order at the connector / pad side. */
+  leadOrder: ["NTC", "−", "+"] as const,
+  mount: "pcb-underside-double-sided-tape",
+  partHint: "DTP704060 · 3.7V 2000mAh · NTC/−/+ · 基板裏・両面テープ",
+};
+
+export type BodyPart = "top" | "bottom" | "both" | "screws" | "spkLid";
+
+export type BodyParams = {
+  wall: number;
+  face: number;
+  bottom: number;
+  cornerRadius: number;
+  cutoutTol: number;
+  knobHoleD: number;
+  /** LCD cover opening (owner: 38.5). */
+  lcdCover: number;
+  /** Rear bay width / height / depth (owner: 54.1 × 8.7 × 2). */
+  bayW: number;
+  bayH: number;
+  bayDepth: number;
+  bayCornerR: number;
+  bossId: number;
+  bossOd: number;
+  /** Extra Z clearance under the top face for silicone / knobs. */
+  pcbToFace: number;
+  /** Thin screw-jig plate thickness (FDM smoke test). */
+  screwJigThick: number;
+  /** Screw-jig hole diameter (PCB hole + clearance). */
+  screwJigHoleD: number;
+  part: BodyPart;
+  showInternals: boolean;
+};
+
+export const DEFAULT_BODY: BodyParams = {
+  wall: 1.6,
+  face: 1.6,
+  bottom: 1.6,
+  cornerRadius: OUTER_CORNER_R, // synced with OUTER_CORNER_R
+  cutoutTol: 0.35,
+  knobHoleD: 7.0,
+  lcdCover: 38.5,
+  bayW: 54.1,
+  bayH: 8.7,
+  bayDepth: 2.0,
+  bayCornerR: 1.7,
+  bossId: 2.2,
+  bossOd: 5.4,
+  /** Encoder body clearance under the face; knobs themselves stick out. */
+  pcbToFace: 4.2,
+  screwJigThick: 1.2,
+  screwJigHoleD: 2.8,
+  /** Start on bottom — current prototype focus. */
+  part: "bottom",
+  /** Outer-first workflow: hide PCB/silicone until insides are measured. */
+  showInternals: false,
+};
+
+/** Remaining exterior measurements still useful from outside. */
+export const OUTER_TODO = [
+  "スピーカー蓋チャンバー深さの実聴チューニング",
+  "Ramsグリル穴径・ピッチの実印刷確認",
+  "ノブ穴ピッチの最終確認（PCB写真では右端≈146mm）",
+  "基盤マウント穴の実測（いまコミュニティ値）",
+  "LiPo 実パック位置の最終合わせ（いまコミュニティXY）",
+] as const;
+
+export function clampBody(partial: Partial<BodyParams>): BodyParams {
+  const n = { ...DEFAULT_BODY, ...partial };
+  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  return {
+    ...n,
+    wall: clamp(n.wall, 1.2, 3.2),
+    face: clamp(n.face, 1.2, 3.2),
+    bottom: clamp(n.bottom, 1.2, 3.2),
+    cornerRadius: clamp(n.cornerRadius, 2, 20),
+    cutoutTol: clamp(n.cutoutTol, 0.1, 1.0),
+    knobHoleD: clamp(n.knobHoleD, 5.5, 9),
+    lcdCover: clamp(n.lcdCover, 34, 42),
+    bayW: clamp(n.bayW, 40, 70),
+    bayH: clamp(n.bayH, 6, 14),
+    bayDepth: clamp(n.bayDepth, 0.8, 4),
+    bayCornerR: clamp(n.bayCornerR, 0.5, 4),
+    bossId: clamp(n.bossId, 1.6, 3.2),
+    bossOd: clamp(n.bossOd, 4.5, 8),
+    pcbToFace: clamp(n.pcbToFace, 3.0, 8),
+    screwJigThick: clamp(n.screwJigThick, 0.8, 2.4),
+    screwJigHoleD: clamp(n.screwJigHoleD, 2.2, 3.6),
+    part:
+      n.part === "top" ||
+      n.part === "bottom" ||
+      n.part === "screws" ||
+      n.part === "spkLid"
+        ? n.part
+        : "both",
+    showInternals: Boolean(n.showInternals),
+  };
+}
+
+/** Map community FM1_REF XY into our outer footprint. */
+export function toOuter(x: number, y: number) {
+  return {
+    x: x + (FM1_OUTER.width - FM1_REF.width) / 2,
+    y: y + (FM1_OUTER.depth - FM1_REF.depth) / 2,
+  };
+}
+
+export function stackHeights(p: BodyParams) {
+  const interior = FM1_OUTER.height - p.face - p.bottom;
+  const pcbTopFromBottomOuter = p.bottom + (interior - p.pcbToFace);
+  // Stock shell is thin (~17.3). Split near mid so both halves print/print-fit.
+  const splitZ = Math.min(
+    Math.max(pcbTopFromBottomOuter + PCB.thick * 0.2, p.bottom + 5.5),
+    FM1_OUTER.height - p.face - 3.2,
+  );
+  return {
+    interior,
+    pcbTopFromBottomOuter,
+    /** Mating plane between top and bottom halves (from outer bottom). */
+    splitZ,
+  };
+}
