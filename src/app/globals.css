@@ -6,8 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -38,58 +38,79 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: 0.4rem;
-  --radius-md: 0.55rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.5rem;
-  --radius-4xl: 2rem;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
 }
 
 :root {
-  --background: #fbfaf8;
-  --foreground: #3b3a37;
-  --card: #ffffff;
-  --card-foreground: #111111;
-  --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #3b3a37;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f4;
-  --secondary-foreground: #111111;
-  --muted: #f4f4f4;
-  --muted-foreground: #555555;
-  --accent: #f4f4f4;
-  --accent-foreground: #111111;
-  --destructive: #b00020;
-  --border: #e4e0da;
-  --input: #e4e0da;
-  --ring: #111111;
-  --chart-1: #111111;
-  --chart-2: #555555;
-  --chart-3: #888888;
-  --chart-4: #aaaaaa;
-  --chart-5: #cccccc;
-  --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #111111;
-  --sidebar-primary: #111111;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f4f4;
-  --sidebar-accent-foreground: #111111;
-  --sidebar-border: #cccccc;
-  --sidebar-ring: #111111;
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #1c1c1e);
+  --foreground: light-dark(#1c1c1e, #f5f5f7);
+  --card: light-dark(#ffffff, #242426);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#005ab5, #77baff);
+  --primary-foreground: light-dark(#ffffff, #102238);
+  --secondary: light-dark(#f2f2f7, #303033);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: light-dark(#59595e, #b8b8be);
+  --accent: light-dark(#e5effa, #253e57);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#a51d24, #ff9298);
+  --border: light-dark(#d1d1d6, #46464a);
+  --input: light-dark(#87878d, #77777d);
+  --ring: var(--primary);
+  --canvas: light-dark(#f1f1f3, #2b2b2e);
+  --radius: 4px;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: var(--primary);
+  --chart-2: var(--muted-foreground);
+  --chart-3: var(--foreground);
+  --chart-4: var(--border);
+  --chart-5: var(--muted);
 }
 
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+
 @layer base {
-  * {
-    @apply border-border;
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans; }
+  a { @apply text-inherit; }
+  button, input, select, summary { font: inherit; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  input[type="checkbox"], input[type="range"] { accent-color: var(--primary); }
+}
+
+@layer components {
+  .tool-button {
+    @apply inline-flex min-h-8 items-center justify-center gap-2 rounded-sm border border-input bg-background px-3 py-1 text-sm font-medium hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed;
   }
-  body {
-    @apply bg-background text-foreground;
+  .tool-link {
+    @apply inline-flex min-h-8 items-center rounded-sm px-2 text-sm hover:bg-muted;
   }
-  a {
-    @apply text-inherit;
-  }
+  .tool-link[aria-current="page"] { @apply bg-accent font-medium; }
+  .tool-select { @apply min-h-8 rounded-sm border border-input bg-background px-2 text-sm; }
+  .canvas-surface { background: var(--canvas); }
+  .section-label { @apply text-xs font-semibold text-muted-foreground; }
+  .inspector-row { @apply border-b border-border px-3 py-2; }
+  .status-bar { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted-foreground tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

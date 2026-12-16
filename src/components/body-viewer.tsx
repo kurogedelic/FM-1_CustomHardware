@@ -231,7 +231,6 @@ export function BodyViewer({ params }: { params: BodyParams }) {
         camera={{ position: [0.16, 0.19, 0.2], fov: 35, near: 0.01, far: 20 }}
         gl={{ antialias: true }}
       >
-        <color attach="background" args={["#f1eee9"]} />
         <ambientLight intensity={0.55} />
         <directionalLight
           castShadow
@@ -261,9 +260,6 @@ export function BodyViewer({ params }: { params: BodyParams }) {
           autoRotate={false}
         />
       </Canvas>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 text-[0.7rem] text-neutral-400 sm:p-4">
-        Drag rotate · right-drag pan · scroll zoom · settings at top right
-      </div>
     </div>
   );
 }

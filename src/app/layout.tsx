@@ -13,7 +13,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className="h-full antialiased"
     >
-      <body className="min-h-full bg-[#fbfaf8] text-neutral-800">
+      <body className="min-h-full bg-background text-foreground">
         {children}
       </body>
     </html>

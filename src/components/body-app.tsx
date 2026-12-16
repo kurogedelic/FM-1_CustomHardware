@@ -1,25 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
-import {
-  ChevronRight,
-  Download,
-  Settings2,
-  X,
-} from "lucide-react";
+import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { WorkspaceHeader } from "@/components/workspace-header";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Slider } from "@/components/ui/slider";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   buildBottomShell,
   buildIoInsert,
@@ -46,7 +31,7 @@ const BodyViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-[320px] items-center justify-center bg-[oklch(0.88_0.02_230)] text-sm text-muted-foreground">
+      <div className="flex h-full min-h-[320px] items-center justify-center canvas-surface text-sm text-muted-foreground">
         Preparing 3D model…
       </div>
     ),
@@ -70,25 +55,43 @@ function Field({
   step: number;
   onChange: (v: number) => void;
 }) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  function commit() {
+    if (draft === null) return;
+    const next = Number(draft);
+    if (draft.trim() === "" || !Number.isFinite(next) || next < min || next > max) {
+      setError(true);
+      return;
+    }
+    setDraft(null);
+    setError(false);
+    onChange(next);
+  }
   return (
-    <div className="space-y-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <Label className="text-[0.8rem]">{label}</Label>
-        <span className="text-xs tabular-nums text-muted-foreground">
-          {value.toFixed(2)}
-          {unit}
-        </span>
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm">{label}</label>
+        <div className="flex shrink-0 items-center gap-1">
+          <input id={id} type="number" min={min} max={max} step={step}
+            value={draft ?? value.toFixed(2)}
+            onChange={(e) => { setDraft(e.target.value); setError(false); }}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+              if (e.key === "Escape") { e.preventDefault(); setDraft(null); setError(false); }
+            }}
+            aria-invalid={error}
+            aria-describedby={error ? id + "-error" : undefined}
+            className="w-20 rounded-sm border border-input bg-background px-2 py-1 text-right text-sm tabular-nums"
+          />
+          <span className="text-xs text-muted-foreground">{unit}</span>
+        </div>
       </div>
-      <Slider
-        min={min}
-        max={max}
-        step={step}
-        value={[value]}
-        onValueChange={(v) => {
-          const next = Array.isArray(v) ? v[0] : v;
-          onChange(Number(next));
-        }}
-      />
+      <input aria-label={label + " slider"} type="range" min={min} max={max} step={step}
+        value={value} onChange={(e) => { setDraft(null); setError(false); onChange(Number(e.target.value)); }} className="w-full" />
+      {error && <p id={id + "-error"} role="alert" className="text-xs text-destructive">Enter {min}–{max} {unit}.</p>}
     </div>
   );
 }
@@ -97,8 +100,10 @@ export function BodyApp() {
   const [params, setParams] = useState<BodyParams>(DEFAULT_BODY);
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   /** Tools / sliders stay out of the way until opened. */
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButton = useRef<HTMLButtonElement>(null);
 
   const dims = useMemo(() => stackHeights(params), [params]);
 
@@ -112,6 +117,7 @@ export function BodyApp() {
     part: "top" | "bottom" | "spkLid" | "ioInsert",
   ) => {
     setBusy(part);
+    setExportError(null);
     try {
       await new Promise((r) => setTimeout(r, 40));
       const geo =
@@ -128,8 +134,9 @@ export function BodyApp() {
           : part === "ioInsert"
             ? "fm1-io-insert.stl"
             : `fm1-body-${part}.stl`;
-      downloadStl(geo, name);
-      geo.dispose();
+      try { downloadStl(geo, name); } finally { geo.dispose(); }
+    } catch {
+      setExportError("STL generation failed. Check the dimensions and try again.");
     } finally {
       setBusy(null);
     }
@@ -148,110 +155,68 @@ export function BodyApp() {
               ? "I/O insert"
               : "";
 
+  const exportOptions: { part: "top" | "bottom" | "spkLid" | "ioInsert"; label: string }[] =
+    params.part === "spkLid" ? [{ part: "spkLid", label: "Speaker lid STL" }] :
+    params.part === "ioInsert" ? [{ part: "ioInsert", label: "I/O insert STL" }] :
+    params.part === "bottom" ? [{ part: "bottom", label: "Bottom STL" }, { part: "spkLid", label: "Speaker lid STL" }] :
+    params.part === "top" ? [{ part: "top", label: "Top STL" }] :
+    [{ part: "top", label: "Top STL" }, { part: "bottom", label: "Bottom STL" }, { part: "ioInsert", label: "I/O insert STL" }];
+
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#f1eee9]">
-      {/* Full-bleed 3D — the main thing */}
-      <div className="absolute inset-0">
-        <BodyViewer params={params} />
-      </div>
-
-      {/* Minimal chrome */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4">
-        <div className="pointer-events-auto rounded-2xl border border-[#e4e0da] bg-white/85 px-3 py-2 shadow-sm backdrop-blur-md">
-          <p className="text-base font-semibold leading-none text-neutral-900">
-            <a href="/" className="hover:underline">
-              FM-1 Custom Hardware
-            </a>
-          </p>
-          <p className="mt-1 text-[0.65rem] tracking-wide text-neutral-500">
-            /viewer · {partLabel}
-            {pending ? " · …" : ""}
-          </p>
-        </div>
-
-        <div className="pointer-events-auto flex items-center gap-2">
-          <Select
-            value={params.part}
-            onValueChange={(v) =>
-              update({ part: (v || "both") as BodyParams["part"] })
-            }
-          >
-            <SelectTrigger className="h-10 w-[9.5rem] rounded-xl border-[#e4e0da] bg-white/85 backdrop-blur-md sm:w-[11rem]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="both">Top + bottom</SelectItem>
-              <SelectItem value="top">Top only</SelectItem>
-              <SelectItem value="bottom">Bottom only</SelectItem>
-              <SelectItem value="spkLid">Speaker lid</SelectItem>
-              <SelectItem value="ioInsert">I/O insert</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Button
-            type="button"
-            variant={settingsOpen ? "default" : "outline"}
-            size="icon"
-            className={
-              settingsOpen
-                ? "bg-[#3b3a37] text-white hover:bg-[#524f4b]"
-                : "border-[#e4e0da] bg-white/85 backdrop-blur-md"
-            }
-            aria-expanded={settingsOpen}
-            aria-label={settingsOpen ? "Close settings" : "Open settings"}
-            onClick={() => setSettingsOpen((o) => !o)}
-          >
-            {settingsOpen ? <X /> : <Settings2 />}
-          </Button>
-        </div>
-      </div>
-
-      {/* Backdrop when settings open (mobile / focus) */}
-      {settingsOpen ? (
-        <button
-          type="button"
-          className="absolute inset-0 z-30 bg-[#3b3a37]/20 lg:bg-transparent"
-          aria-label="Close settings"
-          onClick={() => setSettingsOpen(false)}
-        />
-      ) : null}
-
-      {/* Collapsible tools / settings */}
-      <aside
-        className={`absolute top-0 right-0 z-40 flex h-full w-full max-w-[22rem] flex-col border-l border-[#e4e0da] bg-[#fbfaf8]/95 shadow-[-12px_0_40px_-24px_rgba(59,58,55,0.3)] backdrop-blur-md transition-transform duration-300 ease-out sm:max-w-[24rem] ${
-          settingsOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-        aria-hidden={!settingsOpen}
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-[#e4e0da] px-4 py-3">
-          <div>
-            <h2 className="text-base font-semibold text-neutral-900">
-              Settings and tools
-            </h2>
-            <p className="text-[0.7rem] text-neutral-500">
-              For checking only. Source of truth: cad/fm1_body.scad
-            </p>
+    <main className="flex min-h-dvh flex-col">
+      <WorkspaceHeader page="shell" />
+      <div className={`grid flex-1 ${settingsOpen ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
+        <section aria-label="Shell preview" className="flex min-w-0 flex-col">
+          <div className="canvas-surface relative h-[55dvh] min-h-[320px] flex-1 lg:min-h-[calc(100dvh-160px)]">
+            <BodyViewer params={params} />
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close"
-            onClick={() => setSettingsOpen(false)}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-
-        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border bg-background px-3 py-2">
+            <label className="flex items-center gap-2 text-sm">
+              Part
+              <select className="tool-select" value={params.part} onChange={(e) => update({ part: e.target.value as BodyParams["part"] })}>
+                <option value="both">Top + bottom</option>
+                <option value="top">Top only</option>
+                <option value="bottom">Bottom only</option>
+                <option value="spkLid">Speaker lid</option>
+                <option value="ioInsert">I/O insert</option>
+              </select>
+            </label>
+            <button ref={settingsButton} className="tool-button" type="button" aria-expanded={settingsOpen} aria-controls={settingsOpen ? "shell-inspector" : undefined} onClick={() => setSettingsOpen(!settingsOpen)}>
+              Dimensions
+            </button>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Export STL">
+              {exportOptions.map(({ part, label }) => (
+                <Button key={part} type="button" variant="outline" disabled={busy !== null || pending} onClick={() => exportPart(part)}>
+                  {busy === part ? "Generating…" : label}
+                </Button>
+              ))}
+            </div>
+            <details className="relative ml-auto text-xs">
+              <summary className="cursor-pointer">View help</summary>
+              <div className="absolute right-0 bottom-full z-10 mb-2 w-64 border border-border bg-popover p-3 text-popover-foreground">Drag to rotate. Right-drag to pan. Scroll or pinch to zoom. Use Dimensions to change the preview. The OpenSCAD file is the source of truth.</div>
+            </details>
+          </div>
+          {exportError && <p role="alert" className="border-t border-border px-3 py-2 text-sm text-destructive">{exportError}</p>}
+          <div className="status-bar">
+            <span>{partLabel} · {FM1_OUTER.width} × {FM1_OUTER.depth} × {FM1_OUTER.height} mm</span>
+            <span role="status">{busy ? "Generating STL…" : pending ? "Updating parameters…" : "Preview only · OpenSCAD is the source of truth"}</span>
+          </div>
+        </section>
+        {settingsOpen && (
+          <aside id="shell-inspector" aria-label="Dimensions" className="min-w-0 border-t border-border bg-card lg:border-l lg:border-t-0 lg:max-h-[calc(100dvh-52px)] lg:overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border px-3 py-2">
+              <h2 className="text-sm font-semibold">Dimensions</h2>
+              <Button type="button" variant="ghost" onClick={() => { setSettingsOpen(false); settingsButton.current?.focus(); }}>Close</Button>
+            </div>
+            <div className="space-y-4 p-3">
           {params.part === "spkLid" ? (
-            <p className="rounded-2xl border border-[#3a3a3a]/25 bg-[#3a3a3a]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Ø{SPEAKER.lidD}, 2 screws, sealed. Flat relief on the boss side.
             </p>
           ) : null}
 
           {params.part === "ioInsert" ? (
-            <p className="rounded-2xl border border-[#2c2c2c]/25 bg-[#2c2c2c]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
+            <p className="border-l-2 border-input pl-3 text-xs leading-relaxed text-foreground">
               Seats in the rear slit. Right→left: LED Ø{REAR.ledD}, power{" "}
               {REAR.powerW}×{REAR.powerH}, USB-C {REAR.usbW}×{REAR.usbH}, MIDI
               Ø{REAR.midiD}, headphone Ø{REAR.audioD} (+{REAR.headphoneBoss}{" "}
@@ -260,7 +225,7 @@ export function BodyApp() {
           ) : null}
 
           {params.part === "bottom" ? (
-            <p className="rounded-2xl border border-[#ff6a1a]/30 bg-[#ff6a1a]/08 px-3 py-2 text-xs leading-relaxed text-neutral-700">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Shallow foot recesses, rear I/O pocket (insert plugs in from inside). Speaker Ø{SPEAKER.d}, grille plus inner lid.
             </p>
           ) : null}
@@ -335,7 +300,7 @@ export function BodyApp() {
                 step={0.1}
                 onChange={(knobHoleD) => update({ knobHoleD })}
               />
-              <p className="rounded-2xl border border-[#e4e0da] bg-white/60 px-3 py-2 text-xs leading-relaxed text-neutral-600">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 LCD seat: {SCREEN.moduleW}×{SCREEN.moduleH} · window{" "}
                 {SCREEN.glassW}×{SCREEN.glassH} · FPC relief (double-sided tape)
                 <br />
@@ -381,7 +346,7 @@ export function BodyApp() {
 
               <Separator />
 
-              <p className="text-[0.7rem] font-medium tracking-wide text-neutral-400 uppercase">
+              <p className="section-label">
                 Wall thickness
               </p>
               <Field
@@ -412,11 +377,11 @@ export function BodyApp() {
                 onChange={(bottom) => update({ bottom })}
               />
 
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[#e4e0da] bg-white/60 px-3 py-2 text-sm">
+              <label className="flex cursor-pointer items-center justify-between gap-3 border-y border-border py-2 text-sm">
                 <span>Show internal parts</span>
                 <input
                   type="checkbox"
-                  className="size-4 accent-[#ff6a1a]"
+                  className="size-4 "
                   checked={params.showInternals}
                   onChange={(e) =>
                     update({ showInternals: e.target.checked })
@@ -426,92 +391,9 @@ export function BodyApp() {
             </>
           ) : null}
 
-          <Separator />
-
-          <p className="text-[0.7rem] font-medium tracking-wide text-neutral-400 uppercase">
-            Export
-          </p>
-
-          {params.part === "spkLid" ? (
-            <Button
-              className="w-full bg-[#3a3a3a] text-white hover:bg-[#2a2a2a]"
-              disabled={busy !== null}
-              onClick={() => exportPart("spkLid")}
-            >
-              <Download />
-              {busy === "spkLid" ? "Generating…" : "Speaker lid STL"}
-            </Button>
-          ) : params.part === "ioInsert" ? (
-            <Button
-              className="w-full bg-[#2c2c2c] text-white hover:bg-[#1a1a1a]"
-              disabled={busy !== null}
-              onClick={() => exportPart("ioInsert")}
-            >
-              <Download />
-              {busy === "ioInsert" ? "Generating…" : "I/O insert STL"}
-            </Button>
-          ) : params.part === "bottom" ? (
-            <div className="grid gap-2">
-              <Button
-                className="w-full bg-[#ff6a1a] text-white hover:bg-[#e85d12]"
-                disabled={busy !== null}
-                onClick={() => exportPart("bottom")}
-              >
-                <Download />
-                {busy === "bottom" ? "Generating…" : "Bottom STL"}
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={busy !== null}
-                onClick={() => exportPart("spkLid")}
-              >
-                <Download />
-                {busy === "spkLid" ? "Generating…" : "Speaker lid STL"}
-              </Button>
-            </div>
-          ) : params.part === "top" ? (
-            <Button
-              className="w-full bg-[#ff6a1a] text-white hover:bg-[#e85d12]"
-              disabled={busy !== null}
-              onClick={() => exportPart("top")}
-            >
-              <Download />
-              {busy === "top" ? "Generating…" : "Top STL"}
-            </Button>
-          ) : (
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Button
-                className="bg-[#ff6a1a] text-white hover:bg-[#e85d12]"
-                disabled={busy !== null}
-                onClick={() => exportPart("top")}
-              >
-                <Download />
-                {busy === "top" ? "Generating…" : "Top"}
-              </Button>
-              <Button
-                variant="outline"
-                disabled={busy !== null}
-                onClick={() => exportPart("bottom")}
-              >
-                <Download />
-                {busy === "bottom" ? "Generating…" : "Bottom"}
-              </Button>
-              <Button
-                variant="outline"
-                className="sm:col-span-2"
-                disabled={busy !== null}
-                onClick={() => exportPart("ioInsert")}
-              >
-                <Download />
-                {busy === "ioInsert" ? "Generating…" : "I/O insert"}
-              </Button>
-            </div>
-          )}
-
-          <div className="rounded-2xl bg-[#f1eee9] px-4 py-3 text-xs leading-relaxed text-neutral-600">
-            <p className="mb-2 font-medium text-neutral-800">Dimensions</p>
-            <ul className="space-y-1 text-neutral-500">
+          <div className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mb-2 font-medium text-foreground">Dimensions</p>
+            <ul className="space-y-1 text-muted-foreground">
               <li>
                 Outer {FM1_OUTER.width} × {FM1_OUTER.depth} ×{" "}
                 {FM1_OUTER.height} mm
@@ -556,8 +438,8 @@ export function BodyApp() {
             </ul>
           </div>
 
-          <details className="rounded-2xl border border-[#e4e0da] bg-white/50 px-3 py-2 text-sm text-neutral-600">
-            <summary className="cursor-pointer font-medium text-neutral-800">
+          <details className="border-t border-border pt-3 text-sm text-muted-foreground">
+            <summary className="cursor-pointer font-medium text-foreground">
               Measurement notes
             </summary>
             <ul className="mt-2 space-y-1 text-xs">
@@ -568,12 +450,14 @@ export function BodyApp() {
               <li>✓ LiPo DTP704060 3.7V 2000mAh · NTC/−/+ · under the PCB</li>
               <li>✓ Feet: shallow recesses only</li>
             </ul>
-            <p className="mt-2 text-[0.65rem] text-neutral-400">
+            <p className="mt-2 text-xs text-muted-foreground">
               Open: {OUTER_TODO[0]}
             </p>
           </details>
-        </div>
-      </aside>
-    </div>
+            </div>
+          </aside>
+        )}
+      </div>
+    </main>
   );
 }

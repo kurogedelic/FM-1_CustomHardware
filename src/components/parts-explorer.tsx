@@ -319,6 +319,7 @@ export function PartsExplorer() {
   const [explode, setExplode] = useState(12);
   const [visible, setVisible] =
     useState<Record<VisibilityId, boolean>>(ALL_VISIBLE);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
   const info = PARTS_TABLE.find((p) => p.id === selected) ?? null;
 
   const toggle = (id: VisibilityId) => {
@@ -326,8 +327,9 @@ export function PartsExplorer() {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
-      <div className="relative h-[min(82vh,820px)] min-h-[520px] overflow-hidden rounded-3xl border border-[#e4e0da] bg-[#f1eee9]">
+    <section aria-label="Parts workspace" className={`grid lg:min-h-[calc(100dvh-100px)] ${inspectorOpen ? "lg:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
+      <div className="flex min-w-0 flex-col">
+      <div className="canvas-surface relative min-h-[300px] h-[55dvh] lg:h-auto lg:flex-1 overflow-hidden">
         <Canvas
           dpr={[1, 1.75]}
           camera={{ position: [0.16, 0.14, 0.2], fov: 32, near: 0.01, far: 20 }}
@@ -361,33 +363,35 @@ export function PartsExplorer() {
             maxDistance={0.7}
           />
         </Canvas>
-        <label className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs text-neutral-600">
-          Explode
-          <input
-            type="range"
-            min={0}
-            max={24}
-            value={explode}
-            onChange={(e) => setExplode(Number(e.target.value))}
-          />
-        </label>
-        <p className="pointer-events-none absolute right-4 top-3 text-xs text-neutral-400">
-          Drag rotate · right-drag pan · scroll zoom
-        </p>
       </div>
-
-      <div className="flex flex-col gap-3">
-        <ul className="overflow-hidden rounded-2xl border border-[#e4e0da] bg-white text-sm">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border bg-background px-3 py-2">
+        <label className="flex min-w-0 items-center gap-2 text-sm">
+          Explode
+          <input type="range" min={0} max={24} value={explode} onChange={(e) => setExplode(Number(e.target.value))} className="w-24 sm:w-36" />
+          <output className="min-w-12 text-xs tabular-nums">{explode} mm</output>
+        </label>
+        <button type="button" className="tool-button" onClick={() => setExplode(0)}>Assemble</button>
+        <button type="button" className="tool-button" aria-expanded={inspectorOpen} aria-controls={inspectorOpen ? "parts-inspector" : undefined} onClick={() => setInspectorOpen(!inspectorOpen)}>Parts panel</button>
+        <details className="relative ml-auto text-xs">
+          <summary className="cursor-pointer">View help</summary>
+          <div className="absolute right-0 bottom-full z-10 mb-2 w-56 border border-border bg-popover p-3 text-popover-foreground">Drag to rotate. Right-drag to pan. Scroll or pinch to zoom. Select a part in the list or the model.</div>
+        </details>
+      </div>
+      <div className="status-bar"><span>FM-1 · {FM1_OUTER.width} × {FM1_OUTER.depth} × {FM1_OUTER.height} mm</span><span aria-live="polite">{info ? info.name : "No part selected"}</span></div>
+      </div>
+      {inspectorOpen && <aside id="parts-inspector" aria-label="Parts inspector" className="min-w-0 border-t border-border bg-card lg:border-l lg:border-t-0">
+        <h2 className="section-label inspector-row">Parts</h2>
+        <ul className="text-sm">
           {PARTS_TABLE.map((p) => (
             <li key={p.id}>
               <div
-                className={`flex w-full items-center gap-2 border-b border-[#eeebe5] px-3 py-2 last:border-b-0 ${
-                  selected === p.id ? "bg-[#ffe9d9] text-neutral-900" : ""
+                className={`flex w-full items-center gap-2 border-b border-border px-3 py-2 ${
+                  selected === p.id ? "bg-accent text-accent-foreground" : ""
                 }`}
               >
                 <input
                   type="checkbox"
-                  className="size-3.5 shrink-0 accent-[#ff6a1a]"
+                  className="size-4 shrink-0"
                   checked={visible[p.id]}
                   aria-label={`Show ${p.name}`}
                   onChange={() => toggle(p.id)}
@@ -398,10 +402,11 @@ export function PartsExplorer() {
                   onClick={() => setSelected(selected === p.id ? null : p.id)}
                   onMouseEnter={() => setHovered(p.id)}
                   onMouseLeave={() => setHovered(null)}
-                  className="flex min-w-0 flex-1 gap-2 text-left hover:opacity-80"
+                  aria-pressed={selected === p.id}
+                  className="flex min-h-8 min-w-0 flex-1 items-center gap-2 text-left hover:underline"
                 >
-                  <span className="w-4 text-neutral-400">{p.id}</span>
-                  <span className="truncate">{p.name}</span>
+                  <span className="w-4 text-muted-foreground">{p.id}</span>
+                  <span className="break-words">{p.name}</span>
                 </button>
               </div>
             </li>
@@ -410,27 +415,27 @@ export function PartsExplorer() {
             <div className="flex w-full items-center gap-2 px-3 py-2">
               <input
                 type="checkbox"
-                className="size-3.5 shrink-0 accent-[#1f7a45]"
+                className="size-3.5 shrink-0 "
                 checked={visible.PCB}
                 aria-label="Show PCB"
                 onChange={() => toggle("PCB")}
               />
-              <span className="w-4 text-neutral-400">·</span>
-              <span className="text-neutral-600">PCB</span>
+              <span className="w-4 text-muted-foreground">·</span>
+              <span className="text-muted-foreground">PCB</span>
             </div>
           </li>
         </ul>
-        <div className="flex gap-2">
+        <div className="flex gap-2 border-b border-border p-3">
           <button
             type="button"
-            className="flex-1 rounded-xl border border-[#e4e0da] bg-white px-2 py-1.5 text-xs text-neutral-600 hover:bg-[#f7f5f1]"
+            className="tool-button flex-1"
             onClick={() => setVisible({ ...ALL_VISIBLE })}
           >
             Show all
           </button>
           <button
             type="button"
-            className="flex-1 rounded-xl border border-[#e4e0da] bg-white px-2 py-1.5 text-xs text-neutral-600 hover:bg-[#f7f5f1]"
+            className="tool-button flex-1"
             onClick={() =>
               setVisible({
                 A: false,
@@ -447,22 +452,22 @@ export function PartsExplorer() {
             Hide all
           </button>
         </div>
-        <div className="min-h-24 rounded-2xl border border-[#e4e0da] bg-white p-4 text-sm">
+        <div className="p-3 text-sm">
           {info ? (
             <>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-muted-foreground">
                 {info.id} · {info.name}
               </p>
               <p className="mt-1 font-medium">{info.partNo}</p>
-              <p className="mt-1 text-neutral-500">{info.note}</p>
+              <p className="mt-1 text-muted-foreground">{info.note}</p>
             </>
           ) : (
-            <p className="text-neutral-500">
-              Toggle parts on the left. Click a name to select.
+            <p className="text-muted-foreground">
+              Select a part to see its sourcing information.
             </p>
           )}
         </div>
-      </div>
-    </div>
+      </aside>}
+    </section>
   );
 }
