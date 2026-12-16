@@ -160,7 +160,7 @@ export function BodyApp() {
         <div className="pointer-events-auto rounded-2xl border border-[#e4e0da] bg-white/85 px-3 py-2 shadow-sm backdrop-blur-md">
           <p className="text-base font-semibold leading-none text-neutral-900">
             <a href="/" className="hover:underline">
-              Doppel-1
+              FM-1 Custom Hardware
             </a>
           </p>
           <p className="mt-1 text-[0.65rem] tracking-wide text-neutral-500">

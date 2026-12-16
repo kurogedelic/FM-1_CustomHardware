@@ -37,6 +37,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.stl \
-            --title "Doppel-1 $GITHUB_REF_NAME" \
+            --title "FM-1 Custom Hardware $GITHUB_REF_NAME" \
             --notes-file .github/release-notes.md \
             --verify-tag

@@ -1,5 +1,5 @@
 /**
- * Doppel-1 — calibrated FM-1 body / PCB coordinates (mm).
+ * FM-1 Custom Hardware — calibrated FM-1 body / PCB coordinates (mm).
  *
  * Open clone / maintenance / drop-in shell for the M-VAVE FM-1.
  * Outer size: owner calipers on the plastic shell only

@@ -1,4 +1,4 @@
-Printable STL files for the Doppel-1 replacement housing, exported from
+Printable STL files for the FM-1 Custom Hardware replacement housing, exported from
 `cad/fm1_body.scad` at the tagged commit.
 
 | File | Part |

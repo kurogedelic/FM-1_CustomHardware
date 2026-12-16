@@ -1,10 +1,10 @@
-# Doppel-1
+# FM-1 Custom Hardware
 
 An open, repairable replacement housing and knowledge base for the **FM-1**
 synthesizer. Unofficial; not affiliated with M-VAVE / Cuvave.
 
-- **Source & CAD:** https://github.com/kurogedelic/Doppel-1
-- **Interactive 3D parts view:** https://kurogedelic.github.io/Doppel-1/
+- **Source & CAD:** https://github.com/kurogedelic/FM-1_CustomHardware
+- **Interactive 3D parts view:** https://kurogedelic.github.io/FM-1_CustomHardware/
 
 ## Pages
 

@@ -7,13 +7,13 @@
   xmlns:xlink="http://www.w3.org/1999/xlink"
 >
   <!--
-    Doppel-1 rear I/O insert — 1:1 paper template
+    FM-1 Custom Hardware rear I/O insert — 1:1 paper template
     Print at 100% / “Actual size” (do not Fit to page).
     View: outer face toward you (looking at the back of the unit).
     Right → left: LED, power, USB-C, MIDI, headphone.
     Source: REAR in src/lib/fm1-spec.ts / cad/fm1_body.scad
   -->
-  <title>Doppel-1 I/O insert 1:1</title>
+  <title>FM-1 Custom Hardware I/O insert 1:1</title>
   <desc>
     Face 54.1 × 8.7 R1.7 mm. Port openings estimated — fit-check against PCB.
   </desc>
@@ -77,7 +77,7 @@
   <text class="label" text-anchor="middle" x="59.05" y="10.4">LED</text>
 
   <!-- Title / print note -->
-  <text class="title" x="7.95" y="5.2">Doppel-1 I/O insert · 1:1</text>
+  <text class="title" x="7.95" y="5.2">FM-1 Custom Hardware I/O insert · 1:1</text>
   <text class="note" x="7.95" y="7.8">Print 100% / Actual size · outer face toward you · plugs into bottom from inside</text>
   <text class="note" x="7.95" y="9.8">Solid = openings · dashed = flange · ring = HP boss Ø6 × 0.2 out · LED = 4 mm from PWR edge</text>
 

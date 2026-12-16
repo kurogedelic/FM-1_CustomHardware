@@ -1,4 +1,4 @@
-# Doppel-1
+# FM-1 Custom Hardware
 
 An open, repairable replacement housing and knowledge base for the **FM-1**
 synthesizer — so that when it breaks, you can fix it or make it again.
@@ -10,12 +10,12 @@ Unofficial. Not affiliated with M-VAVE / Cuvave. See [NOTICE.md](./NOTICE.md).
 
 ## Why
 
-You own your device, so you should be able to repair it. Doppel-1 keeps the
+You own your device, so you should be able to repair it. FM-1 Custom Hardware keeps the
 drawings, measurements and notes needed to keep an FM-1 alive: print a
 replacement shell, source compatible parts, and share what you learn. See
 [docs/right-to-repair.md](./docs/right-to-repair.md).
 
-**Live site:** https://kurogedelic.github.io/Doppel-1/ (interactive 3D parts view)
+**Live site:** https://kurogedelic.github.io/FM-1_CustomHardware/ (interactive 3D parts view)
 
 ## What is here
 
@@ -27,11 +27,11 @@ replacement shell, source compatible parts, and share what you learn. See
 | Companion web app (3D parts view, shell viewer) | `src/` |
 
 STL files are not committed. Download them from
-[Releases](https://github.com/kurogedelic/Doppel-1/releases), or export them from OpenSCAD.
+[Releases](https://github.com/kurogedelic/FM-1_CustomHardware/releases), or export them from OpenSCAD.
 
 ## Print a shell
 
-Grab the STL files from [Releases](https://github.com/kurogedelic/Doppel-1/releases),
+Grab the STL files from [Releases](https://github.com/kurogedelic/FM-1_CustomHardware/releases),
 or build them yourself:
 
 1. Install [OpenSCAD](https://openscad.org/) and open `cad/fm1_body.scad`.

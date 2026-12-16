@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Doppel-1",
+  title: "FM-1 Custom Hardware",
   description:
     "Open replacement housing (OpenSCAD) and repair notes for the FM-1. Unofficial.",
 };

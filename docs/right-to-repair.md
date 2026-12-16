@@ -1,6 +1,6 @@
 # Right to repair
 
-Doppel-1 exists so owners can maintain and repair devices they own.
+FM-1 Custom Hardware exists so owners can maintain and repair devices they own.
 
 ## Principles
 
