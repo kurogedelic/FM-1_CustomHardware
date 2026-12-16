@@ -455,8 +455,8 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
   // Speaker well: Ø28 seat (tight OD so it clears the nearby housing boss) + 2 lid posts
   {
     const capsuleH = Math.min(SPEAKER.h + 0.5, wallH - 1.0);
-    // Keep well outside edge shy of the right-mid PCB post (~17 mm away).
-    const outerR = Math.min(SPEAKER.d / 2 + 0.55, 14.05);
+    // Keep well outside edge shy of the nearest PCB post.
+    const outerR = SPEAKER.d / 2 + 0.8;
     const ring = new THREE.Shape();
     ring.absarc(spk.x, spk.y, outerR, 0, Math.PI * 2, false);
     ring.holes.push(circlePath(SPEAKER.d + 0.25, spk.x, spk.y));

@@ -52,3 +52,18 @@ Looking at the back, right → left (FM1_REF X, openings estimated):
 
 Status of each value (measured / community / estimated) is tracked in the
 source files; see [sources.md](./sources.md).
+
+## Preview models and print colors
+
+The parts explorer and shell viewer share photo-based visual models for the PCB,
+LCD, battery and speaker. Package shapes, wire routing and unmeasured component
+locations are illustrative, not a reverse-engineered PCB or manufacturing drawing.
+The bottom-shell tracker photo places the speaker at X ≈ 23.4 mm from the left
+edge in front/PCB coordinates (right from the underside), and Y ≈ 34 mm from
+the keyboard edge. Confirm Y and the chamber fit on a physical unit before printing.
+The exploded I/O insert is immediately above the bottom assembly; its seated
+pose remains the rear pocket of the bottom shell.
+
+Top shell, bottom shell, speaker lid and I/O insert each have independent preview
+colors, shared between both web views and saved in browser storage. STL files
+contain geometry only; assign actual filament colors in the slicer.

@@ -304,10 +304,10 @@ module bottom_shell() {
     difference() {
         shell_blank(split_z);
         hollow(split_z, bottom);
-        // speaker grille — SAMESKY CMS-28588N compat Ø28; right short edge
+        // speaker grille — SAMESKY CMS-28588N compat Ø28; left short edge (front view)
         SPK_D = 28.0;
-        SPK_X = OUTER_W - 23.4;
-        SPK_Y = oy(48.0);
+        SPK_X = 23.4; // front/PCB view; right edge when viewed from underside
+        SPK_Y = oy(34.0); // tracker photo estimate
         // Dieter Rams–style concentric dots
         translate([SPK_X, SPK_Y, -0.1]) {
             hole_d = 1.55;
@@ -349,15 +349,15 @@ module bottom_shell() {
         tube_boss(ox(pt[0]), oy(pt[1]), 0.2, max(2, split_z - 0.4), boss_id + 0.2, boss_od);
     // speaker pocket (tight OD clears housing boss) + 2 lid posts like stock
     SPK_D = 28.0;
-    SPK_X = OUTER_W - 23.4;
-    SPK_Y = oy(48.0);
+    SPK_X = 23.4; // front/PCB view; right edge when viewed from underside
+    SPK_Y = oy(34.0); // tracker photo estimate
     spk_boss_r = 16.5;
     spk_boss_ang = [90, 270];
     well_h = min(4.8, split_z - bottom);
     lid_boss_h = min(6.5, max(5.5, (split_z - bottom) * 0.75));
     translate([SPK_X, SPK_Y, bottom])
         difference() {
-            cylinder(d=min(SPK_D + 1.1, 28.1), h=well_h);
+            cylinder(d=SPK_D + 1.6, h=well_h);
             translate([0, 0, -0.1])
                 cylinder(d=SPK_D + 0.25, h=well_h + 0.2);
         }
@@ -370,14 +370,14 @@ module bottom_shell() {
 }
 
 module speaker_lid() {
-    // Stock-like Ø30 + 2 tabs; flat chord clears right-mid housing boss (~17 mm)
+    // Stock-like Ø30 + 2 tabs; flat chord clears nearest housing boss (photo-estimated position)
     lid_d = 30.0;
     lid_t = 1.4;
     chamber_h = 3.8;
     lid_r = lid_d / 2;
     // PCB screw relative to capsule (outer)
-    pcb_dx = 16.65;
-    pcb_dy = -3.5;
+    pcb_dx = ox(7.3) - 23.4;
+    pcb_dy = oy(44.5) - oy(34.0);
     pcb_dist = norm([pcb_dx, pcb_dy]);
     clear_r = pcb_dist - boss_od/2 - 0.35;
     wall_or = min(clear_r - 0.25, 28.0/2 + 0.2);

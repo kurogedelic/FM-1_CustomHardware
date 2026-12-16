@@ -22,6 +22,8 @@ import {
   toOuter,
 } from "@/lib/fm1-spec";
 import { PARTS_TABLE, type PartId } from "@/lib/parts";
+import { buildPreviewPart, disposePreview } from "@/lib/preview-parts";
+import { isPrintPart, usePrintColors, type PrintColors } from "@/lib/print-colors";
 
 const COLORS: Record<PartId, string> = {
   A: "#ff6a1a",
@@ -42,7 +44,7 @@ const LAYER: Record<PartId | "PCB", number> = {
   PCB: 3,
   D: 4,
   A: 5,
-  G: 6,
+  G: 1, // rear insert belongs to the bottom assembly, not the top shell
 };
 
 type VisibilityId = PartId | "PCB";
@@ -90,6 +92,7 @@ function useGeometries(): Geoms {
 
 type PartProps = {
   id: PartId;
+  colors: PrintColors;
   selected: PartId | null;
   hovered: PartId | null;
   onSelect: (id: PartId) => void;
@@ -102,6 +105,7 @@ type PartProps = {
 
 function Part({
   id,
+  colors,
   selected,
   hovered,
   onSelect,
@@ -116,14 +120,15 @@ function Part({
   const mat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: COLORS[id],
+        color: isPrintPart(id) ? colors[id] : COLORS[id],
         roughness: 0.5,
         emissive: active ? "#ffb347" : "#000000",
         emissiveIntensity: active ? 0.45 : 0,
         transparent: dim || opacity < 1,
+        depthWrite: !dim && opacity === 1,
         opacity: dim ? Math.min(0.25, opacity) : opacity,
       }),
-    [id, active, dim, opacity],
+    [id, active, dim, opacity, colors],
   );
   useEffect(() => () => mat.dispose(), [mat]);
   return (
@@ -148,6 +153,28 @@ function Part({
   );
 }
 
+function PhotoPart({kind,dim,active}: {kind: Parameters<typeof buildPreviewPart>[0]; dim:boolean; active:boolean}) {
+  const model = useMemo(() => buildPreviewPart(kind), [kind]);
+  useEffect(() => () => disposePreview(model), [model]);
+  useEffect(() => {
+    model.traverse(obj => {
+      if (obj instanceof THREE.Mesh) {
+        for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) {
+          if (mat instanceof THREE.MeshStandardMaterial) {
+            mat.transparent = dim;
+            mat.opacity = dim ? 0.25 : 1;
+            mat.depthWrite = !dim;
+            mat.emissive.set(active ? "#ffb347" : "#000000");
+            mat.emissiveIntensity = active ? 0.15 : 0;
+            mat.needsUpdate = true;
+          }
+        }
+      }
+    });
+  }, [model, dim, active]);
+  return <primitive object={model} />;
+}
+
 function Scene({
   selected,
   hovered,
@@ -155,6 +182,7 @@ function Scene({
   onHover,
   explode,
   visible,
+  colors,
 }: {
   selected: PartId | null;
   hovered: PartId | null;
@@ -162,11 +190,12 @@ function Scene({
   onHover: (id: PartId | null) => void;
   explode: number;
   visible: Record<VisibilityId, boolean>;
+  colors: PrintColors;
 }) {
   const geoms = useGeometries();
   const { pcbTopFromBottomOuter } = stackHeights(DEFAULT_BODY);
   const z = (k: PartId | "PCB") => LAYER[k] * explode;
-  const common = { selected, hovered, onSelect, onHover };
+  const common = { selected, hovered, onSelect, onHover, colors };
 
   const spk = toOuter(SPEAKER.cx, SPEAKER.cy);
   const scr = toOuter(SCREEN.cx, SCREEN.cy);
@@ -183,12 +212,12 @@ function Scene({
       position={[-FM1_OUTER.width / 2, 0, FM1_OUTER.depth / 2]}
     >
       {visible.B && geoms.B ? (
-        <Part id="B" z={z("B")} opacity={0.9} {...common}>
+        <Part id="B" z={z("B")} {...common}>
           {(m) => <mesh geometry={geoms.B} material={m} />}
         </Part>
       ) : null}
       {visible.A && geoms.A ? (
-        <Part id="A" z={z("A")} opacity={0.9} {...common}>
+        <Part id="A" z={z("A")} {...common}>
           {(m) => <mesh geometry={geoms.A} material={m} />}
         </Part>
       ) : null}
@@ -218,102 +247,24 @@ function Scene({
           )}
         </Part>
       ) : null}
-      {visible.F ? (
-        <Part
-          id="F"
-          z={z("F")}
-          position={[spk.x, spk.y, DEFAULT_BODY.bottom + SPEAKER.h / 2]}
-          {...common}
-        >
-          {(m) => (
-            <mesh rotation={[Math.PI / 2, 0, 0]} material={m}>
-              <cylinderGeometry
-                args={[SPEAKER.d / 2, SPEAKER.d / 2, SPEAKER.h, 40]}
-              />
-            </mesh>
-          )}
-        </Part>
-      ) : null}
-      {visible.E ? (
-        <Part
-          id="E"
-          z={z("E")}
-          position={[
-            bat.x,
-            bat.y,
-            pcbTopFromBottomOuter - PCB.thick - BATTERY.h / 2,
-          ]}
-          {...common}
-        >
-          {(m) => (
-            <mesh material={m}>
-              <boxGeometry args={[BATTERY.w, BATTERY.d, BATTERY.h]} />
-            </mesh>
-          )}
-        </Part>
-      ) : null}
-      {visible.D ? (
-        <Part
-          id="D"
-          z={z("D")}
-          position={[
-            scr.x,
-            scr.y,
-            pcbTopFromBottomOuter + SCREEN.thick / 2 + 0.2,
-          ]}
-          {...common}
-        >
-          {(m) => (
-            <mesh material={m}>
-              <boxGeometry
-                args={[SCREEN.moduleW, SCREEN.moduleH, SCREEN.thick]}
-              />
-            </mesh>
-          )}
-        </Part>
-      ) : null}
-      {visible.PCB ? (
-        <mesh
-          position={[
-            pcb.x,
-            pcb.y,
-            pcbTopFromBottomOuter - PCB.thick + z("PCB"),
-          ]}
-        >
-          <extrudeGeometry
-            args={[
-              (() => {
-                const s = new THREE.Shape();
-                const w = PCB.width;
-                const h = PCB.depth;
-                const r = PCB.cornerR;
-                s.moveTo(-w / 2 + r, -h / 2);
-                s.lineTo(w / 2 - r, -h / 2);
-                s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-                s.lineTo(w / 2, h / 2 - r);
-                s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-                s.lineTo(-w / 2 + r, h / 2);
-                s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-                s.lineTo(-w / 2, -h / 2 + r);
-                s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-                return s;
-              })(),
-              { depth: PCB.thick, bevelEnabled: false, curveSegments: 12 },
-            ]}
-          />
-          <meshStandardMaterial
-            color="#1f7a45"
-            roughness={0.55}
-            transparent
-            opacity={selected ? 0.25 : 1}
-          />
-        </mesh>
-      ) : null}
+      {visible.F && <Part id="F" z={z("F")} position={[spk.x, spk.y, DEFAULT_BODY.bottom + SPEAKER.h / 2]} {...common}>
+        {() => <PhotoPart kind="speaker" dim={selected !== null && selected !== "F"} active={selected === "F" || hovered === "F"} />}
+      </Part>}
+      {visible.E && <Part id="E" z={z("E")} position={[bat.x, bat.y, pcbTopFromBottomOuter - PCB.thick - BATTERY.h / 2]} {...common}>
+        {() => <PhotoPart kind="battery" dim={selected !== null && selected !== "E"} active={selected === "E" || hovered === "E"} />}
+      </Part>}
+      {visible.D && <Part id="D" z={z("D")} position={[scr.x, scr.y, pcbTopFromBottomOuter + SCREEN.thick / 2 + 0.2]} {...common}>
+        {() => <PhotoPart kind="lcd" dim={selected !== null && selected !== "D"} active={selected === "D" || hovered === "D"} />}
+      </Part>}
+      {visible.PCB && <group position={[pcb.x, pcb.y, pcbTopFromBottomOuter + z("PCB")]}>
+        <PhotoPart kind="pcb" dim={selected !== null} active={false} />
+      </group>}
     </group>
   );
 }
 
 export function PartsExplorer() {
+  const {colors, setColor, resetColors} = usePrintColors();
   const [selected, setSelected] = useState<PartId | null>(null);
   const [hovered, setHovered] = useState<PartId | null>(null);
   const [explode, setExplode] = useState(12);
@@ -345,6 +296,7 @@ export function PartsExplorer() {
               onHover={setHovered}
               explode={explode}
               visible={visible}
+              colors={colors}
             />
           </group>
           <ContactShadows
@@ -408,6 +360,7 @@ export function PartsExplorer() {
                   <span className="w-4 text-muted-foreground">{p.id}</span>
                   <span className="break-words">{p.name}</span>
                 </button>
+                {isPrintPart(p.id) && <input type="color" aria-label={`${p.name} print color`} title={`${p.name} print color`} value={colors[p.id]} onChange={e => { if (isPrintPart(p.id)) setColor(p.id,e.target.value); }} className="h-8 w-9 shrink-0 cursor-pointer rounded-sm border border-input bg-background p-0.5" />}
               </div>
             </li>
           ))}
@@ -452,6 +405,7 @@ export function PartsExplorer() {
             Hide all
           </button>
         </div>
+        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2"><span className="text-xs text-muted-foreground">Print colors</span><button type="button" className="tool-button" onClick={resetColors}>Reset</button></div>
         <div className="p-3 text-sm">
           {info ? (
             <>

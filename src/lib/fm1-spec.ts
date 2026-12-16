@@ -205,19 +205,20 @@ export const REAR = {
 /**
  * Stock-compatible: SAMESKY CMS-28588N-L152A family, Ø28 mm.
  * Owner calipers on the swirl grille read ~27.7 (opening); pocket uses 28.
- * Position: 23.4 from the right short edge (bottom outside, keyboard side).
- * Y ≈ mid-depth from tracker photo (~48).
+ * Position: 23.4 from the right short edge viewed from the underside;
+ * in front/PCB coordinates this is the left edge. Tracker photo suggests
+ * Y ≈ 34 from the keyboard edge (provisional, verify with calipers).
  *
  * Inner lid matches stock: sealed Ø30 disc, 2 screws (not 3). Solid back —
  * sound exits the floor grille. No PCB-boss scallop (that looked “chipped”).
  */
 export const SPEAKER = {
-  /** REF X so toOuter ≈ width − 23.4 (right side). */
-  cx: FM1_OUTER.width - 23.4 - (FM1_OUTER.width - FM1_REF.width) / 2,
-  cy: 48.0,
+  /** REF X so toOuter = 23.4 (left in front/PCB view). */
+  cx: 23.4 - (FM1_OUTER.width - FM1_REF.width) / 2,
+  cy: 34.0,
   d: 28.0,
   h: 4.2,
-  fromRightShortEdge: 23.4,
+  fromRightShortEdge: 23.4, // underside view
   partHint: "SAMESKY CMS-28588N-L152A compat Ø28",
   /** Stock retainer / chamber lid OD. */
   lidD: 30.0,

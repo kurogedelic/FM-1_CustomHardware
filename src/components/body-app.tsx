@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { usePrintColors, PRINT_PART_NAMES, type PrintPart } from "@/lib/print-colors";
 import { WorkspaceHeader } from "@/components/workspace-header";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -97,6 +98,8 @@ function Field({
 }
 
 export function BodyApp() {
+  const {colors, setColor, resetColors} = usePrintColors();
+  const [colorsOpen, setColorsOpen] = useState(false);
   const [params, setParams] = useState<BodyParams>(DEFAULT_BODY);
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
@@ -168,7 +171,7 @@ export function BodyApp() {
       <div className={`grid flex-1 ${settingsOpen ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
         <section aria-label="Shell preview" className="flex min-w-0 flex-col">
           <div className="canvas-surface relative h-[55dvh] min-h-[320px] flex-1 lg:min-h-[calc(100dvh-160px)]">
-            <BodyViewer params={params} />
+            <BodyViewer params={params} colors={colors} />
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t border-border bg-background px-3 py-2">
             <label className="flex items-center gap-2 text-sm">
@@ -184,6 +187,14 @@ export function BodyApp() {
             <button ref={settingsButton} className="tool-button" type="button" aria-expanded={settingsOpen} aria-controls={settingsOpen ? "shell-inspector" : undefined} onClick={() => setSettingsOpen(!settingsOpen)}>
               Dimensions
             </button>
+            <details className="relative" open={colorsOpen} onToggle={e=>setColorsOpen(e.currentTarget.open)}>
+              <summary className="tool-button cursor-pointer list-none">Print colors</summary>
+              <div className="absolute bottom-full left-0 z-20 mb-2 w-60 border border-border bg-popover p-3 text-popover-foreground">
+                {(Object.keys(PRINT_PART_NAMES) as PrintPart[]).map(id=><label key={id} className="flex items-center justify-between gap-2 py-1 text-sm">{PRINT_PART_NAMES[id]}<input type="color" value={colors[id]} onChange={e=>setColor(id,e.target.value)} className="h-8 w-10 cursor-pointer rounded-sm border border-input bg-background p-0.5" /></label>)}
+                <button type="button" className="tool-button mt-2" onClick={resetColors}>Reset colors</button>
+                <p className="mt-2 text-xs text-muted-foreground">Preview only. Set filament colors in your slicer.</p>
+              </div>
+            </details>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Export STL">
               {exportOptions.map(({ part, label }) => (
                 <Button key={part} type="button" variant="outline" disabled={busy !== null || pending} onClick={() => exportPart(part)}>

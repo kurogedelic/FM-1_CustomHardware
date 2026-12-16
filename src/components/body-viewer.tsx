@@ -6,15 +6,16 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import {
   buildBottomShell,
-  buildInternalPreview,
   buildIoInsert,
   buildSpeakerLid,
   buildTopShell,
   ioInsertPose,
 } from "@/lib/body-geometry";
 import { BodyParams, FM1_OUTER, SPEAKER, toOuter } from "@/lib/fm1-spec";
+import { buildPhotoInternalPreview, disposePreview } from "@/lib/preview-parts";
+import type { PrintColors } from "@/lib/print-colors";
 
-function ShellMeshes({ params }: { params: BodyParams }) {
+function ShellMeshes({ params, colors }: { params: BodyParams; colors: PrintColors }) {
   const [top, setTop] = useState<THREE.BufferGeometry | null>(null);
   const [bottom, setBottom] = useState<THREE.BufferGeometry | null>(null);
   const [lid, setLid] = useState<THREE.BufferGeometry | null>(null);
@@ -107,37 +108,11 @@ function ShellMeshes({ params }: { params: BodyParams }) {
     };
   }, [params]);
 
-  const shellMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#ff6a1a",
-        roughness: 0.48,
-        metalness: 0.08,
-        transparent: true,
-        opacity: params.showInternals ? 0.82 : 1,
-      }),
-    [params.showInternals],
-  );
-
-  const lidMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#3a3a3a",
-        roughness: 0.75,
-        metalness: 0.05,
-      }),
-    [],
-  );
-
-  const insertMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#2c2c2c",
-        roughness: 0.7,
-        metalness: 0.06,
-      }),
-    [],
-  );
+  const materials = useMemo(() => {
+    const shell = (color:string) => new THREE.MeshStandardMaterial({ color, roughness:0.48, metalness:0.08, transparent:params.showInternals, opacity:params.showInternals ? 0.82 : 1 });
+    return { A:shell(colors.A), B:shell(colors.B), C:new THREE.MeshStandardMaterial({color:colors.C,roughness:0.75}), G:new THREE.MeshStandardMaterial({color:colors.G,roughness:0.7}) };
+  }, [colors.A, colors.B, colors.C, colors.G, params.showInternals]);
+  useEffect(() => () => { Object.values(materials).forEach(m=>m.dispose()); }, [materials]);
 
   const internals = useMemo(() => {
     if (
@@ -147,7 +122,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
     ) {
       return null;
     }
-    return buildInternalPreview(params);
+    return buildPhotoInternalPreview(params);
   }, [params]);
 
   const lidPose = useMemo(() => {
@@ -159,21 +134,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
 
   const insertPose = useMemo(() => ioInsertPose(params), [params]);
 
-  useEffect(() => {
-    return () => {
-      shellMat.dispose();
-      lidMat.dispose();
-      insertMat.dispose();
-      internals?.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry.dispose();
-          const m = obj.material;
-          if (Array.isArray(m)) m.forEach((x) => x.dispose());
-          else m.dispose();
-        }
-      });
-    };
-  }, [shellMat, lidMat, insertMat, internals]);
+  useEffect(() => () => { if (internals) disposePreview(internals); }, [internals]);
 
   const aloneLid = params.part === "spkLid";
   const aloneInsert = params.part === "ioInsert";
@@ -187,15 +148,15 @@ function ShellMeshes({ params }: { params: BodyParams }) {
       }
     >
       {bottom ? (
-        <mesh geometry={bottom} material={shellMat} castShadow receiveShadow />
+        <mesh geometry={bottom} material={materials.B} castShadow receiveShadow />
       ) : null}
       {top ? (
-        <mesh geometry={top} material={shellMat} castShadow receiveShadow />
+        <mesh geometry={top} material={materials.A} castShadow receiveShadow />
       ) : null}
       {lid ? (
         <mesh
           geometry={lid}
-          material={lidMat}
+          material={materials.C}
           position={
             aloneLid ? [0, 0, 0] : [lidPose.x, lidPose.y, lidPose.z]
           }
@@ -206,7 +167,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
       {insert ? (
         <mesh
           geometry={insert}
-          material={insertMat}
+          material={materials.G}
           position={
             aloneInsert
               ? [0, 0, 0]
@@ -222,7 +183,7 @@ function ShellMeshes({ params }: { params: BodyParams }) {
   );
 }
 
-export function BodyViewer({ params }: { params: BodyParams }) {
+export function BodyViewer({ params, colors }: { params: BodyParams; colors: PrintColors }) {
   return (
     <div className="relative h-full min-h-[320px] w-full overflow-hidden">
       <Canvas
@@ -240,7 +201,7 @@ export function BodyViewer({ params }: { params: BodyParams }) {
         />
         <group scale={0.001}>
           <Center>
-            <ShellMeshes params={params} />
+            <ShellMeshes params={params} colors={colors} />
           </Center>
         </group>
         <ContactShadows
