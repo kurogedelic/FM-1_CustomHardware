@@ -146,35 +146,46 @@ REAR_AUDIO_BOSS_H = 0.2; // just enough to feel
 
 function rear_lx(ref_x) = ref_x - BAY_CX;
 
-// Rear I/O pocket — bottom shell only.
-// Insert plugs in from inside the bottom (flange → rebate); top has no slit.
-// Keep a real roof (~1.2 mm) under the split so the hole is closed, not a U.
+// Rear I/O pocket — open-top U in the bottom shell (no bridge / no supports).
+// Drop the insert in from the split; the top shell is the lid (ふた).
 function rear_slit_h() = BAY_H + 2*cutout_tol;
 function rear_slit_w() = BAY_W + 2*cutout_tol;
-function rear_roof() = 1.2;
-function rear_bay_z() = split_z - rear_roof() - rear_slit_h()/2;
+function rear_bay_z() = split_z - rear_slit_h()/2;
 
 module rear_insert_pocket_bottom() {
     slit_w = rear_slit_w();
     slit_h = rear_slit_h();
-    bay_z = rear_bay_z();
+    z0 = split_z - slit_h;
+    // Open through the rim (+overcut) so there is no printable bridge
+    cut_h = slit_h + 0.8;
     rebate_d = max(1.2, BAY_D);
-    // Rounded through-slit (matches insert face R)
-    translate([ox(BAY_CX), OUTER_D + 0.1, bay_z])
+    translate([ox(BAY_CX), OUTER_D + 0.1, z0 + cut_h/2 - 0.15])
         rotate([90, 0, 0])
             linear_extrude(height = wall + 1.2)
-                translate([-slit_w/2, -slit_h/2])
-                    rrect2d(slit_w, slit_h, BAY_R);
-    // Inner rebate — clamp so it does not punch through the floor
+                translate([-slit_w/2, -cut_h/2])
+                    rrect2d(slit_w, cut_h, BAY_R);
+    // Inner rebate, also open at the split
     rw = slit_w + 2.4;
-    rh = slit_h + 1.6; // less vertical pad than before so roof+floor fit
-    rz0 = max(0.4, bay_z - rh/2);
-    rz1 = min(split_z - 0.15, bay_z + rh/2);
+    rh = slit_h + 1.2;
+    rz0 = max(0.35, z0 - 0.6);
+    rz1 = split_z + 0.4;
     translate([ox(BAY_CX), OUTER_D - wall - rebate_d/2, (rz0 + rz1)/2])
         rotate([90, 0, 0])
             linear_extrude(height = rebate_d + 0.2)
                 translate([-rw/2, -(rz1 - rz0)/2])
                     rrect2d(rw, rz1 - rz0, BAY_R + 0.6);
+}
+
+// Top: shallow underside clearance so the flange top seats; outer wall stays lid.
+module rear_insert_lid_clearance_top() {
+    rw = rear_slit_w() + 2.4;
+    clear_h = 1.0;
+    translate([
+        ox(BAY_CX) - rw/2,
+        OUTER_D - wall - max(1.2, BAY_D) - 0.2,
+        split_z - 0.02
+    ])
+        cube([rw, wall + max(1.2, BAY_D) + 0.6, clear_h]);
 }
 
 module rear_port_cutouts(h) {
@@ -201,9 +212,9 @@ module rear_port_cutouts(h) {
         cylinder(d=REAR_AUDIO_D, h=h + 0.2);
 }
 
-// Printable I/O insert: face fills the bottom slit, flange seats in the rebate.
-// Assembly: plug into the bottom shell from inside (not a top-slide glue-in,
-// not a mid-split sandwich). Local Z=0 at outer face, +Z toward inside.
+// Printable I/O insert: face fills the bottom U, flange seats in the rebate.
+// Assembly: drop into the open-top bottom pocket; top shell is the lid.
+// Local Z=0 at outer face, +Z toward inside.
 module io_insert() {
     face_t = wall;
     flange_t = max(1.0, BAY_D);
@@ -293,7 +304,8 @@ module top_shell() {
                         rrect2d(ww, hh, win[4] + sil_f*0.45);
             }
         }
-        // no rear I/O slit — insert lives in the bottom shell
+        // Top is the lid over the open-top bottom I/O pocket
+        rear_insert_lid_clearance_top();
     }
     boss_h = max(3.2, pcb_to_face - 0.3);
     for (pt = PCB_SCREWS)
@@ -426,31 +438,29 @@ module test_front() {
 }
 
 module test_back() {
-    // Bottom rear-wall coupon: closed rounded slit + rebate + roof strip.
-    // Plug test_port in from the inside (flange → rebate), like the real bottom.
+    // Open-top U coupon (no bridge — print without supports).
+    // Drop test_port in from above; a flat plate can stand in for the top lid.
     slit_w = rear_slit_w();
     slit_h = rear_slit_h();
     rebate_d = max(1.2, BAY_D);
-    roof = rear_roof();
     pad = 4.0;
     body_w = slit_w + 2.4 + 2*pad;
-    body_h = slit_h + roof + 2*pad;
+    body_h = slit_h + pad; // open at +Z (the "split")
     body_t = wall + rebate_d;
     difference() {
-        translate([-body_w/2, 0, -slit_h/2 - pad])
+        translate([-body_w/2, 0, -pad])
             cube([body_w, body_t, body_h]);
-        // Rounded through-slit
-        translate([0, -0.1, 0])
+        cut_h = slit_h + 0.6;
+        translate([0, -0.1, cut_h/2 - 0.1])
             rotate([90, 0, 0])
                 linear_extrude(height = wall + 0.8)
-                    translate([-slit_w/2, -slit_h/2])
-                        rrect2d(slit_w, slit_h, BAY_R);
-        // Rounded rebate
-        translate([0, wall + rebate_d + 0.05, 0])
+                    translate([-slit_w/2, -cut_h/2])
+                        rrect2d(slit_w, cut_h, BAY_R);
+        translate([0, wall + rebate_d + 0.05, cut_h/2 - 0.1])
             rotate([90, 0, 0])
                 linear_extrude(height = rebate_d + 0.2)
-                    translate([-(slit_w + 2.4)/2, -(slit_h + 1.6)/2])
-                        rrect2d(slit_w + 2.4, slit_h + 1.6, BAY_R + 0.6);
+                    translate([-(slit_w + 2.4)/2, -(cut_h + 0.8)/2])
+                        rrect2d(slit_w + 2.4, cut_h + 0.8, BAY_R + 0.6);
     }
 }
 

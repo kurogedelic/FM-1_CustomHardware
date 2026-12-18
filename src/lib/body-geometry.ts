@@ -247,7 +247,8 @@ export function buildTopShell(p: BodyParams): THREE.BufferGeometry {
   let geo = finalize(parts);
   geo = carveLcdPocket(geo, p, H);
   geo = carveSiliconeSeats(geo, p, H);
-  // Rear I/O pocket is bottom-only — top stays closed.
+  // Top is the lid over the open-top bottom I/O pocket
+  geo = carveRearInsertLidClearance(geo, p);
   return geo;
 }
 
@@ -340,50 +341,42 @@ function rearSlitH(p: BodyParams) {
   return p.bayH + 2 * p.cutoutTol;
 }
 
-/** Roof thickness above the rear slit inside the bottom shell (mm). */
-const REAR_ROOF = 1.2;
-
 /**
- * Bay centre Z in the bottom shell — fully below split with a real roof so
- * the insert plugs in from inside (closed hole, not an open U).
+ * Bay centre Z — open-top U in the bottom up to the split.
+ * No bridge in the bottom (avoids supports); top shell is the lid.
  */
 function rearBayZ(p: BodyParams) {
   const { splitZ } = stackHeights(p);
-  return splitZ - REAR_ROOF - rearSlitH(p) / 2;
+  return splitZ - rearSlitH(p) / 2;
 }
 
 /**
- * Bottom rear wall: rounded slit + inner rebate for the I/O insert.
- * Owner bay 54.1×8.7 — window sits in the bottom half only.
+ * Bottom rear wall: open-top rounded U + rebate.
+ * Cut through the rim so FDM needs no support bridge.
  */
 function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
   const { depth: D } = FM1_OUTER;
   const { splitZ } = stackHeights(p);
-  const bayZ = rearBayZ(p);
+  const slitW = p.bayW + 2 * p.cutoutTol;
+  const slitH = rearSlitH(p);
+  const z0 = splitZ - slitH;
+  const cutH = slitH + 0.8;
+  const cutZ = z0 + cutH / 2 - 0.15;
   const { x: bayX } = toOuter(REAR.bayCx, 0);
   let brush = new Brush(geo);
 
-  const slitW = p.bayW + 2 * p.cutoutTol;
-  const slitH = rearSlitH(p);
-  const slitR = Math.min(p.bayCornerR, slitW / 2, slitH / 2);
-  /**
-   * Rounded through-slit. Extrude in +Z, then rotateX(+π/2) so +Z maps to −Y
-   * (into the housing). Start just outside the rear face so the cutter spans
-   * the full wall — rotateX(−π/2) previously extruded outward and left a
-   * filled-looking recess.
-   */
-  const slitShape = roundedRect(slitW, slitH, slitR);
+  const slitR = Math.min(p.bayCornerR, slitW / 2, cutH / 2);
+  const slitShape = roundedRect(slitW, cutH, slitR);
   const slitDepth = p.wall + 2.4;
   const slit = extrude(slitShape, slitDepth, 0, 20);
   slit.rotateX(Math.PI / 2);
-  slit.translate(bayX, D + 0.4, bayZ);
+  slit.translate(bayX, D + 0.4, cutZ);
   brush = portEvaluator.evaluate(brush, new Brush(slit), SUBTRACTION);
 
   const rebateD = Math.max(1.2, p.bayDepth);
   const rw = slitW + 2.4;
-  const rh = slitH + 1.6;
-  const rz0 = Math.max(0.4, bayZ - rh / 2);
-  const rz1 = Math.min(splitZ - 0.15, bayZ + rh / 2);
+  const rz0 = Math.max(0.35, z0 - 0.6);
+  const rz1 = splitZ + 0.4;
   const rebateH = Math.max(0.5, rz1 - rz0);
   const rebateShape = roundedRect(
     rw,
@@ -392,10 +385,34 @@ function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
   );
   const rebate = extrude(rebateShape, rebateD + 0.4, 0, 20);
   rebate.rotateX(Math.PI / 2);
-  // From just outside the inner wall face, cut inward (−Y)
   rebate.translate(bayX, D - p.wall + 0.2, (rz0 + rz1) / 2);
   brush = portEvaluator.evaluate(brush, new Brush(rebate), SUBTRACTION);
 
+  brush.prepareGeometry();
+  const out = brush.geometry.clone();
+  out.computeVertexNormals();
+  return out;
+}
+
+/** Top underside clearance at the rear — flange seats; outer wall stays the lid. */
+function carveRearInsertLidClearance(
+  geo: THREE.BufferGeometry,
+  p: BodyParams,
+) {
+  const { depth: D } = FM1_OUTER;
+  const { splitZ } = stackHeights(p);
+  const { x: bayX } = toOuter(REAR.bayCx, 0);
+  const rw = p.bayW + 2 * p.cutoutTol + 2.4;
+  const rebateD = Math.max(1.2, p.bayDepth);
+  const clearH = 1.0;
+  let brush = new Brush(geo);
+  const cutter = new THREE.BoxGeometry(rw, p.wall + rebateD + 0.8, clearH);
+  cutter.translate(
+    bayX,
+    D - p.wall / 2 - rebateD / 2,
+    splitZ + clearH / 2 - 0.02,
+  );
+  brush = portEvaluator.evaluate(brush, new Brush(cutter), SUBTRACTION);
   brush.prepareGeometry();
   const out = brush.geometry.clone();
   out.computeVertexNormals();

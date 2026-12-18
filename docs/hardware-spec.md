@@ -24,10 +24,10 @@ Marketing size (161.5 × 96.5 × 28.6) includes knobs, feet and buttons.
 
 ## Rear I/O insert
 
-Bay (owner calipers): 54.1 × 8.7 × 2 deep, R ≈ 1.7. The window and rebate live
-in the **bottom shell** only — plug the printed insert (`io_insert`) in from
-inside (flange seats in the rebate). Top shell has no rear slit. Opening is a
-**rounded** closed hole with ~1.2 mm roof under the split (not an open U).
+Bay (owner calipers): 54.1 × 8.7 × 2 deep, R ≈ 1.7. The window and rebate are an
+**open-top U in the bottom shell** (no bridge — prints without supports). Drop
+the insert (`io_insert`) in from the split; the **top shell is the lid**. Top
+only has a shallow underside clearance for the flange, not a through-slit.
 
 Inner cavity corner R is capped near PCB corner R (+1 mm) so a square-ish board
 does not collide with a large outer-derived fillet.

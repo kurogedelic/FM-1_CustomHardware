@@ -237,7 +237,7 @@ export function BodyApp() {
 
           {params.part === "bottom" ? (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Shallow foot recesses, rear I/O pocket (insert plugs in from inside). Speaker Ø{SPEAKER.d}, grille plus inner lid.
+              Shallow foot recesses, open-top rear I/O U (insert drops in; top is the lid). Speaker Ø{SPEAKER.d}, grille plus inner lid.
             </p>
           ) : null}
 

@@ -158,9 +158,9 @@ export const KNOBS = [
  * Rear I/O — looking at the back face, right → left:
  * LED window, power switch, USB-C, TRS MIDI, headphone.
  * Bay size from owner calipers on the recessed pocket.
- * The insert plugs into the **bottom shell** from inside (flange → rebate);
- * the top shell has no rear slit. Bay Z is shifted down to sit fully below
- * the split. Port openings — tune after a fit print against a real PCB.
+ * Open-top U in the **bottom shell** (no bridge / no supports); drop the
+ * insert in from the split, flange → rebate. The **top shell is the lid**.
+ * Port openings — tune after a fit print against a real PCB.
  */
 export const REAR = {
   powerX: 37.85,
