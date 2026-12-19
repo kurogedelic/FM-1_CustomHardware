@@ -64,7 +64,7 @@ npm run dev     # http://127.0.0.1:4317
 | E | LiPo | DTP704060, 3.7 V 2000 mAh, NTC/−/+, under the board |
 | F | Speaker | SAMESKY CMS-28588N-L152A or compatible, Ø28 |
 
-Measured shell: 160.5 × 96.7 × 17.3 mm, outer corner R ≈ 14 mm
+Measured shell: 164.5 × 96.7 × 17.3 mm, outer corner R 10 mm
 (plastic shell only; excludes knobs, feet and buttons).
 
 ## Principles

@@ -11,16 +11,16 @@
  */
 
 export const FM1_OUTER = {
-  width: 160.5,
+  width: 164.5,
   depth: 96.7,
   height: 17.3,
 } as const;
 
 /**
- * Outer corner R. Owner said ~2× the first 6mm guess (=12).
- * Tracker photos still look a bit fuller than R12 arcs → use 14 for now.
+ * Outer corner R: owner-measured on the real unit (R10). An earlier R14 print was
+ * visibly too round.
  */
-export const OUTER_CORNER_R = 14;
+export const OUTER_CORNER_R = 10;
 
 /** Community faceplate reference frame used for cutout centers. */
 export const FM1_REF = {

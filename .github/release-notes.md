@@ -8,7 +8,7 @@ Printable STL files for the FM-1 Custom Hardware replacement housing, exported f
 | `fm1_spk_lid.stl` | Speaker lid (Ø30, 2 screws, sealed) |
 | `fm1_io_insert.stl` | Rear I/O insert (plugs into the top shell from the seam) |
 
-Outer size 160.5 × 96.7 × 17.3 mm (plastic shell only).
+Outer size 164.5 × 96.7 × 17.3 mm (plastic shell only).
 
 ## Changes in v0.2.0
 

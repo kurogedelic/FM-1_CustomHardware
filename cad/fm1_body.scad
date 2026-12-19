@@ -22,7 +22,7 @@ test_t = 1.2; // [0.8:0.1:2.0]
 wall = 1.6; // [1.2:0.1:3.2]
 face = 1.6; // [1.2:0.1:3.2]
 bottom = 1.6; // [1.2:0.1:3.2]
-corner_r = 14.0; // [2:0.5:20]
+corner_r = 10.0; // [2:0.5:20]
 cutout_tol = 0.5; // [0.1:0.05:1.0]  // loose for FDM + rear insert
 knob_hole_d = 7.0; // [5.5:0.1:9]
 boss_id = 2.2; // [1.6:0.1:3.2]
@@ -35,7 +35,7 @@ top_height = 15.0; // [6:0.1:17]
 $fn = 48;
 
 // Owner calipers: plastic shell only (no knobs / feet / buttons)
-OUTER_W = 160.5;
+OUTER_W = 164.5;
 OUTER_D = 96.7;
 OUTER_H = 17.3;
 REF_W = 162.0;
@@ -87,7 +87,7 @@ module shell_blank(h) {
 
 // Inner cavity R: concentric with the outer corner (outerR − wall) so the
 // corner keeps a full-thickness rounded wall. A smaller R (previously capped
-// at 6.5) pokes through the outer R14 corner and leaves the shell open.
+// at 6.5) pokes through the outer corner and leaves the shell open.
 function cavity_r() = max(0.2, corner_r - wall);
 
 module hollow(h, floor_t) {

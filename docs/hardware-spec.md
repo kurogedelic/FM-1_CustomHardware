@@ -8,8 +8,8 @@ Authoritative numbers live in
 
 | Item | Value |
 | --- | --- |
-| Width × depth × height | 160.5 × 96.7 × 17.3 |
-| Outer corner radius | ≈ 14 |
+| Width × depth × height | 164.5 × 96.7 × 17.3 |
+| Outer corner radius | 10 |
 | Community reference frame | 162 × 97 |
 
 Marketing size (161.5 × 96.5 × 28.6) includes knobs, feet and buttons.
@@ -36,7 +36,7 @@ Owner-measured: the top shell is **15 mm** from the face to the seam
 speaker grille. The speaker well, its lid posts and the PCB posts stand up from the
 lid into the top shell cavity.
 
-Inner cavity corner R is `corner_r − wall` (concentric with the outer R14), which
+Inner cavity corner R is `corner_r − wall` (concentric with the outer R10), which
 keeps a full-thickness rounded wall at all four corners. A smaller cavity R pokes
 through the outer corner and leaves the shell open there.
 

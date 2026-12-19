@@ -460,7 +460,7 @@ export function BodyApp() {
               Measurement notes
             </summary>
             <ul className="mt-2 space-y-1 text-xs">
-              <li>✓ Outer 160.5 × 96.7 × 17.3</li>
+              <li>✓ Outer 164.5 × 96.7 × 17.3</li>
               <li>✓ Speaker Ø28 · inner lid Ø30, 2 screws</li>
               <li>✓ LCD 31.5×33.72 · counterbore + FPC relief · window R3.5</li>
               <li>✓ Silicone keys / 12 buttons / OCT flange seat</li>
