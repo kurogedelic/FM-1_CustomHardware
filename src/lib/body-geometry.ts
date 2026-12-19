@@ -247,8 +247,8 @@ export function buildTopShell(p: BodyParams): THREE.BufferGeometry {
   let geo = finalize(parts);
   geo = carveLcdPocket(geo, p, H);
   geo = carveSiliconeSeats(geo, p, H);
-  // Top is the lid over the open-top bottom I/O pocket
-  geo = carveRearInsertLidClearance(geo, p);
+  // Rear I/O pocket: open-bottom U in the top shell's rear wall
+  geo = carveRearInsertPocketTop(geo, p);
   return geo;
 }
 
@@ -342,26 +342,27 @@ function rearSlitH(p: BodyParams) {
 }
 
 /**
- * Bay centre Z — open-top U in the bottom up to the split.
- * No bridge in the bottom (avoids supports); top shell is the lid.
+ * Bay centre Z — open-bottom U in the top shell, starting at the seam.
+ * Printed face-down the U opens upward (no bridge / no supports); the flat
+ * bottom lid closes it.
  */
 function rearBayZ(p: BodyParams) {
   const { splitZ } = stackHeights(p);
-  return splitZ - rearSlitH(p) / 2;
+  return splitZ + rearSlitH(p) / 2;
 }
 
 /**
- * Bottom rear wall: open-top rounded U + rebate.
- * Cut through the rim so FDM needs no support bridge.
+ * Top rear wall: open-bottom rounded U + rebate.
+ * Cut through the seam (+overcut) so FDM needs no support bridge.
  */
-function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
+function carveRearInsertPocketTop(geo: THREE.BufferGeometry, p: BodyParams) {
   const { depth: D } = FM1_OUTER;
   const { splitZ } = stackHeights(p);
   const slitW = p.bayW + 2 * p.cutoutTol;
   const slitH = rearSlitH(p);
-  const z0 = splitZ - slitH;
+  const z0 = splitZ;
   const cutH = slitH + 0.8;
-  const cutZ = z0 + cutH / 2 - 0.15;
+  const cutZ = z0 + cutH / 2 - 0.65;
   const { x: bayX } = toOuter(REAR.bayCx, 0);
   let brush = new Brush(geo);
 
@@ -375,8 +376,8 @@ function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
 
   const rebateD = Math.max(1.2, p.bayDepth);
   const rw = slitW + 2.4;
-  const rz0 = Math.max(0.35, z0 - 0.6);
-  const rz1 = splitZ + 0.4;
+  const rz0 = splitZ - 0.4;
+  const rz1 = z0 + slitH + 0.6;
   const rebateH = Math.max(0.5, rz1 - rz0);
   const rebateShape = roundedRect(
     rw,
@@ -388,31 +389,6 @@ function carveRearInsertPocketBottom(geo: THREE.BufferGeometry, p: BodyParams) {
   rebate.translate(bayX, D - p.wall + 0.2, (rz0 + rz1) / 2);
   brush = portEvaluator.evaluate(brush, new Brush(rebate), SUBTRACTION);
 
-  brush.prepareGeometry();
-  const out = brush.geometry.clone();
-  out.computeVertexNormals();
-  return out;
-}
-
-/** Top underside clearance at the rear — flange seats; outer wall stays the lid. */
-function carveRearInsertLidClearance(
-  geo: THREE.BufferGeometry,
-  p: BodyParams,
-) {
-  const { depth: D } = FM1_OUTER;
-  const { splitZ } = stackHeights(p);
-  const { x: bayX } = toOuter(REAR.bayCx, 0);
-  const rw = p.bayW + 2 * p.cutoutTol + 2.4;
-  const rebateD = Math.max(1.2, p.bayDepth);
-  const clearH = 1.0;
-  let brush = new Brush(geo);
-  const cutter = new THREE.BoxGeometry(rw, p.wall + rebateD + 0.8, clearH);
-  cutter.translate(
-    bayX,
-    D - p.wall / 2 - rebateD / 2,
-    splitZ + clearH / 2 - 0.02,
-  );
-  brush = portEvaluator.evaluate(brush, new Brush(cutter), SUBTRACTION);
   brush.prepareGeometry();
   const out = brush.geometry.clone();
   out.computeVertexNormals();
@@ -462,8 +438,10 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
     parts.push(extrude(wall, wallH, p.bottom));
   }
 
-  // Housing screw posts
-  const postH = Math.max(2, splitZ - 0.4);
+  // Housing screw posts: stand up from the shallow lid into the top shell
+  // cavity and stop just under the board.
+  const { pcbTopFromBottomOuter } = stackHeights(p);
+  const postH = Math.max(2, pcbTopFromBottomOuter - 0.16);
   for (const [sx, sy] of PCB.screws) {
     const { x, y } = toOuter(sx, sy);
     parts.push(tubeBoss(p.bossOd, p.bossId + 0.2, postH, x, y, 0.2));
@@ -471,7 +449,8 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
 
   // Speaker well: Ø28 seat (tight OD so it clears the nearby housing boss) + 2 lid posts
   {
-    const capsuleH = Math.min(SPEAKER.h + 0.5, wallH - 1.0);
+    // The lid is shallow: the well and lid posts rise into the top shell.
+    const capsuleH = SPEAKER.h + 0.5;
     // Keep well outside edge shy of the nearest PCB post.
     const outerR = SPEAKER.d / 2 + 0.8;
     const ring = new THREE.Shape();
@@ -479,10 +458,7 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
     ring.holes.push(circlePath(SPEAKER.d + 0.25, spk.x, spk.y));
     parts.push(extrude(ring, capsuleH, p.bottom));
 
-    const bossH = Math.min(
-      SPEAKER.chamberH + SPEAKER.lidThick + 1.4,
-      Math.max(5.5, wallH * 0.75),
-    );
+    const bossH = SPEAKER.chamberH + SPEAKER.lidThick + 1.4;
     for (const deg of SPEAKER.bossAnglesDeg) {
       const a = (deg * Math.PI) / 180;
       const bx = spk.x + Math.cos(a) * SPEAKER.bossRingR;
@@ -516,7 +492,6 @@ export function buildBottomShell(p: BodyParams): THREE.BufferGeometry {
 
   let geo = finalize(parts);
   geo = carveFootPockets(geo, p);
-  geo = carveRearInsertPocketBottom(geo, p);
   return geo;
 }
 

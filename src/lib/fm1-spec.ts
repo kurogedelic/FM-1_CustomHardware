@@ -158,8 +158,9 @@ export const KNOBS = [
  * Rear I/O — looking at the back face, right → left:
  * LED window, power switch, USB-C, TRS MIDI, headphone.
  * Bay size from owner calipers on the recessed pocket.
- * Open-top U in the **bottom shell** (no bridge / no supports); drop the
- * insert in from the split, flange → rebate. The **top shell is the lid**.
+ * Open-bottom U in the **top shell's** rear wall (the ports live in the top on
+ * the real unit); printed face-down it opens upward — no bridge / no supports.
+ * Drop the insert in from the seam, flange → rebate; the flat bottom lid closes it.
  * Port openings — tune after a fit print against a real PCB.
  */
 export const REAR = {
@@ -304,6 +305,11 @@ export type BodyParams = {
   bossOd: number;
   /** Extra Z clearance under the top face for silicone / knobs. */
   pcbToFace: number;
+  /**
+   * Top shell height, face to seam (owner-measured 15 mm on the real unit).
+   * The bottom half is only a shallow lid (outer height − topHeight).
+   */
+  topHeight: number;
   part: BodyPart;
   showInternals: boolean;
 };
@@ -325,6 +331,7 @@ export const DEFAULT_BODY: BodyParams = {
   bossOd: 5.4,
   /** Encoder body clearance under the face; knobs themselves stick out. */
   pcbToFace: 4.2,
+  topHeight: 15,
   /** Start on bottom — current prototype focus. */
   part: "bottom",
   /** Outer-first workflow: hide PCB/silicone until insides are measured. */
@@ -360,6 +367,7 @@ export function clampBody(partial: Partial<BodyParams>): BodyParams {
     bossId: clamp(n.bossId, 1.6, 3.2),
     bossOd: clamp(n.bossOd, 4.5, 8),
     pcbToFace: clamp(n.pcbToFace, 3.0, 8),
+    topHeight: clamp(n.topHeight, 6, 17),
     part:
       n.part === "top" ||
       n.part === "bottom" ||
@@ -377,13 +385,12 @@ export function rearPortLocalX(refX: number) {
 }
 
 /**
- * Inner cavity corner R. Keep this close to PCB.cornerR (+ clearance), not
- * outerR − wall — a large fillet eats the square board corners.
+ * Inner cavity corner R: concentric with the outer corner (outerR − wall) so
+ * the corner keeps a full-thickness rounded wall. A smaller R pokes through the
+ * outer corner and leaves the shell open at all four corners.
  */
 export function cavityCornerR(outerCornerR: number, wall: number) {
-  const fromWall = Math.max(0.2, outerCornerR - wall);
-  const forPcb = PCB.cornerR + 1.0;
-  return Math.min(fromWall, forPcb);
+  return Math.max(0.2, outerCornerR - wall);
 }
 
 /** Map community FM1_REF XY into our outer footprint. */
@@ -397,11 +404,9 @@ export function toOuter(x: number, y: number) {
 export function stackHeights(p: BodyParams) {
   const interior = FM1_OUTER.height - p.face - p.bottom;
   const pcbTopFromBottomOuter = p.bottom + (interior - p.pcbToFace);
-  // Stock shell is thin (~17.3). Split near mid so both halves print/print-fit.
-  const splitZ = Math.min(
-    Math.max(pcbTopFromBottomOuter + PCB.thick * 0.2, p.bottom + 5.5),
-    FM1_OUTER.height - p.face - 3.2,
-  );
+  // Real unit: the top shell is the deep half (topHeight from the face), the
+  // bottom is a shallow lid. Seam height is measured, not derived from the PCB.
+  const splitZ = FM1_OUTER.height - p.topHeight;
   return {
     interior,
     pcbTopFromBottomOuter,

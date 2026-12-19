@@ -44,7 +44,7 @@ const LAYER: Record<PartId | "PCB", number> = {
   PCB: 3,
   D: 4,
   A: 5,
-  G: 1, // rear insert belongs to the bottom assembly, not the top shell
+  G: 5, // rear insert seats in the top shell (ports live in the top)
 };
 
 type VisibilityId = PartId | "PCB";

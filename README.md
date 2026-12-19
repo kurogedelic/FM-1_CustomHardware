@@ -56,10 +56,10 @@ npm run dev     # http://127.0.0.1:4317
 
 | ID | Part | Notes |
 | --- | --- | --- |
-| A | Top shell | LCD seat, silicone seat, window R3.5 |
-| B | Bottom shell | Speaker, foot recesses, rear I/O pocket |
+| A | Top shell | Deep half (15 mm from face to seam): LCD seat, silicone seat, window R3.5, rear I/O pocket |
+| B | Bottom shell | Shallow lid (2.3 mm): speaker grille and well, foot recesses, PCB posts |
 | C | Speaker lid | Ø30, two screws, sealed |
-| G | I/O insert | Drops into bottom open-top U; top is the lid |
+| G | I/O insert | Drops into the top shell's open-bottom U; the bottom lid closes it |
 | D | LCD | HD154026C10 (1.54″ 240×240, "A11" class), 31.5 × 33.72 mm |
 | E | LiPo | DTP704060, 3.7 V 2000 mAh, NTC/−/+, under the board |
 | F | Speaker | SAMESKY CMS-28588N-L152A or compatible, Ø28 |

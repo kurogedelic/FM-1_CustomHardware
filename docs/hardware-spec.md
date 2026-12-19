@@ -25,12 +25,20 @@ Marketing size (161.5 × 96.5 × 28.6) includes knobs, feet and buttons.
 ## Rear I/O insert
 
 Bay (owner calipers): 54.1 × 8.7 × 2 deep, R ≈ 1.7. The window and rebate are an
-**open-top U in the bottom shell** (no bridge — prints without supports). Drop
-the insert (`io_insert`) in from the split; the **top shell is the lid**. Top
-only has a shallow underside clearance for the flange, not a through-slit.
+**open-bottom U in the top shell's rear wall** (the ports live in the top on the
+real unit). Printed face-down it opens upward, so it needs no bridge or supports.
+Drop the insert (`io_insert`) in from the seam; the flat **bottom lid closes it**.
 
-Inner cavity corner R is capped near PCB corner R (+1 mm) so a square-ish board
-does not collide with a large outer-derived fillet.
+## Shell split
+
+Owner-measured: the top shell is **15 mm** from the face to the seam
+(`top_height` in the SCAD); the bottom half is a shallow **2.3 mm** lid holding the
+speaker grille. The speaker well, its lid posts and the PCB posts stand up from the
+lid into the top shell cavity.
+
+Inner cavity corner R is `corner_r − wall` (concentric with the outer R14), which
+keeps a full-thickness rounded wall at all four corners. A smaller cavity R pokes
+through the outer corner and leaves the shell open there.
 
 Looking at the back, right → left (FM1_REF X, openings estimated):
 
@@ -61,8 +69,8 @@ locations are illustrative, not a reverse-engineered PCB or manufacturing drawin
 The bottom-shell tracker photo places the speaker at X ≈ 23.4 mm from the left
 edge in front/PCB coordinates (right from the underside), and Y ≈ 34 mm from
 the keyboard edge. Confirm Y and the chamber fit on a physical unit before printing.
-The exploded I/O insert is immediately above the bottom assembly; its seated
-pose remains the rear pocket of the bottom shell.
+The exploded I/O insert sits with the top shell; its seated pose is the rear
+pocket of the top shell.
 
 Top shell, bottom shell, speaker lid and I/O insert each have independent preview
 colors, shared between both web views and saved in browser storage. STL files

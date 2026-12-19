@@ -75,7 +75,7 @@ function ShellMeshes({ params, colors }: { params: BodyParams; colors: PrintColo
       const nextBottom = params.part === "top" ? null : buildBottomShell(params);
       const showLid = params.part === "bottom" || params.part === "both";
       const nextLid = showLid ? buildSpeakerLid(params) : null;
-      const showInsert = params.part === "both" || params.part === "bottom";
+      const showInsert = params.part === "both" || params.part === "top";
       const nextInsert = showInsert ? buildIoInsert(params) : null;
       if (cancelled) {
         nextTop?.dispose();

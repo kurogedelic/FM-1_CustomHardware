@@ -237,7 +237,13 @@ export function BodyApp() {
 
           {params.part === "bottom" ? (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Shallow foot recesses, open-top rear I/O U (insert drops in; top is the lid). Speaker Ø{SPEAKER.d}, grille plus inner lid.
+              Shallow lid ({dims.splitZ.toFixed(1)} mm): foot recesses, speaker Ø{SPEAKER.d} grille plus inner lid. Posts and speaker well rise into the top shell.
+            </p>
+          ) : null}
+
+          {params.part === "top" ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Deep half ({params.topHeight.toFixed(1)} mm, face to seam). The rear I/O U is open at the seam: the insert drops in and the flat bottom lid closes it.
             </p>
           ) : null}
 

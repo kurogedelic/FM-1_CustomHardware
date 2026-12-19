@@ -28,6 +28,9 @@ knob_hole_d = 7.0; // [5.5:0.1:9]
 boss_id = 2.2; // [1.6:0.1:3.2]
 boss_od = 5.4; // [4.5:0.1:8]
 pcb_to_face = 4.2; // [3.0:0.1:8]
+// Real unit (owner-measured): the top shell is the deep half, 15 mm from the
+// face to the seam. The bottom half is only a shallow lid (OUTER_H - top_height).
+top_height = 15.0; // [6:0.1:17]
 
 $fn = 48;
 
@@ -63,7 +66,9 @@ function oy(y) = y + (OUTER_D - REF_D) / 2;
 
 interior = OUTER_H - face - bottom;
 pcb_top_z = bottom + (interior - pcb_to_face);
-split_z = min(max(pcb_top_z + 0.24, bottom + 5.5), OUTER_H - face - 3.2);
+split_z = OUTER_H - top_height;
+// PCB support posts on the lid stop just below the board (was split_z - 0.4).
+post_h = max(2, pcb_top_z - 0.16);
 
 module rrect2d(w, d, r) {
     rad = min(r, w/2, d/2);
@@ -80,9 +85,10 @@ module shell_blank(h) {
         rrect2d(OUTER_W, OUTER_D, corner_r);
 }
 
-// Inner cavity R: match PCB corner clearance (not outerR−wall — that fillet
-// eats square board corners).
-function cavity_r() = min(max(0.2, corner_r - wall), 5.5 + 1.0);
+// Inner cavity R: concentric with the outer corner (outerR − wall) so the
+// corner keeps a full-thickness rounded wall. A smaller R (previously capped
+// at 6.5) pokes through the outer R14 corner and leaves the shell open.
+function cavity_r() = max(0.2, corner_r - wall);
 
 module hollow(h, floor_t) {
     translate([wall, wall, floor_t])
@@ -146,46 +152,34 @@ REAR_AUDIO_BOSS_H = 0.2; // just enough to feel
 
 function rear_lx(ref_x) = ref_x - BAY_CX;
 
-// Rear I/O pocket — open-top U in the bottom shell (no bridge / no supports).
-// Drop the insert in from the split; the top shell is the lid (ふた).
+// Rear I/O pocket — open-bottom U in the TOP shell (ports live in the top on
+// the real unit). Printed face-down the U opens upward: no bridge / no supports.
+// Drop the insert in from the seam; the flat bottom lid closes it.
 function rear_slit_h() = BAY_H + 2*cutout_tol;
 function rear_slit_w() = BAY_W + 2*cutout_tol;
-function rear_bay_z() = split_z - rear_slit_h()/2;
+function rear_bay_z() = split_z + rear_slit_h()/2;
 
-module rear_insert_pocket_bottom() {
+module rear_insert_pocket_top() {
     slit_w = rear_slit_w();
     slit_h = rear_slit_h();
-    z0 = split_z - slit_h;
-    // Open through the rim (+overcut) so there is no printable bridge
+    z0 = split_z;
+    // Open through the seam (+overcut) so there is no printable bridge
     cut_h = slit_h + 0.8;
     rebate_d = max(1.2, BAY_D);
-    translate([ox(BAY_CX), OUTER_D + 0.1, z0 + cut_h/2 - 0.15])
+    translate([ox(BAY_CX), OUTER_D + 0.1, z0 + cut_h/2 - 0.65])
         rotate([90, 0, 0])
             linear_extrude(height = wall + 1.2)
                 translate([-slit_w/2, -cut_h/2])
                     rrect2d(slit_w, cut_h, BAY_R);
-    // Inner rebate, also open at the split
+    // Inner rebate, also open at the seam
     rw = slit_w + 2.4;
-    rh = slit_h + 1.2;
-    rz0 = max(0.35, z0 - 0.6);
-    rz1 = split_z + 0.4;
+    rz0 = split_z - 0.4;
+    rz1 = z0 + slit_h + 0.6;
     translate([ox(BAY_CX), OUTER_D - wall - rebate_d/2, (rz0 + rz1)/2])
         rotate([90, 0, 0])
             linear_extrude(height = rebate_d + 0.2)
                 translate([-rw/2, -(rz1 - rz0)/2])
                     rrect2d(rw, rz1 - rz0, BAY_R + 0.6);
-}
-
-// Top: shallow underside clearance so the flange top seats; outer wall stays lid.
-module rear_insert_lid_clearance_top() {
-    rw = rear_slit_w() + 2.4;
-    clear_h = 1.0;
-    translate([
-        ox(BAY_CX) - rw/2,
-        OUTER_D - wall - max(1.2, BAY_D) - 0.2,
-        split_z - 0.02
-    ])
-        cube([rw, wall + max(1.2, BAY_D) + 0.6, clear_h]);
 }
 
 module rear_port_cutouts(h) {
@@ -304,8 +298,8 @@ module top_shell() {
                         rrect2d(ww, hh, win[4] + sil_f*0.45);
             }
         }
-        // Top is the lid over the open-top bottom I/O pocket
-        rear_insert_lid_clearance_top();
+        // Rear I/O pocket (open at the seam)
+        rear_insert_pocket_top();
     }
     boss_h = max(3.2, pcb_to_face - 0.3);
     for (pt = PCB_SCREWS)
@@ -338,11 +332,10 @@ module bottom_shell() {
         // screw through-holes + countersink
         for (pt = PCB_SCREWS) {
             translate([ox(pt[0]), oy(pt[1]), -0.1]) {
-                cylinder(d=boss_id + 0.3, h=split_z + 0.4);
+                cylinder(d=boss_id + 0.3, h=bottom + 0.4);
                 cylinder(d=6.8, h=min(1.2, bottom - 0.2));
             }
         }
-        rear_insert_pocket_bottom();
         // rubber feet: shallow blind pockets only (no through-holes)
         FEET_D = 13.1;
         feet_in = 18.5;
@@ -358,15 +351,17 @@ module bottom_shell() {
     }
     // posts
     for (pt = PCB_SCREWS)
-        tube_boss(ox(pt[0]), oy(pt[1]), 0.2, max(2, split_z - 0.4), boss_id + 0.2, boss_od);
+        tube_boss(ox(pt[0]), oy(pt[1]), 0.2, post_h, boss_id + 0.2, boss_od);
     // speaker pocket (tight OD clears housing boss) + 2 lid posts like stock
     SPK_D = 28.0;
     SPK_X = 23.4; // front/PCB view; right edge when viewed from underside
     SPK_Y = oy(34.0); // tracker photo estimate
     spk_boss_r = 16.5;
     spk_boss_ang = [90, 270];
-    well_h = min(4.8, split_z - bottom);
-    lid_boss_h = min(6.5, max(5.5, (split_z - bottom) * 0.75));
+    // The lid is only split_z tall; the speaker well and lid posts stand up
+    // into the top shell cavity (same heights as before).
+    well_h = 4.8;
+    lid_boss_h = 6.5;
     translate([SPK_X, SPK_Y, bottom])
         difference() {
             cylinder(d=SPK_D + 1.6, h=well_h);
@@ -513,11 +508,11 @@ module assembly() {
             translate([0, 0, part_to_print == "both" ? explode : 0])
                 top_shell();
         if (part_to_print == "both")
-            // Preview: insert seated in the bottom rear pocket
+            // Preview: insert seated in the top shell's rear pocket
             translate([
                 ox(BAY_CX) - BAY_W/2,
                 OUTER_D,
-                rear_bay_z() - BAY_H/2
+                rear_bay_z() - BAY_H/2 + explode
             ])
                 rotate([90, 0, 0])
                     io_insert();

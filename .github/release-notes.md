@@ -3,12 +3,22 @@ Printable STL files for the FM-1 Custom Hardware replacement housing, exported f
 
 | File | Part |
 | --- | --- |
-| `fm1_top.stl` | Top shell (LCD seat, silicone seat) |
-| `fm1_bottom.stl` | Bottom shell (speaker well, feet, rear I/O pocket) |
+| `fm1_top.stl` | Top shell, 15 mm deep (LCD seat, silicone seat, rear I/O pocket) |
+| `fm1_bottom.stl` | Bottom lid, 2.3 mm shell (speaker grille and well, feet, PCB posts) |
 | `fm1_spk_lid.stl` | Speaker lid (Ø30, 2 screws, sealed) |
-| `fm1_io_insert.stl` | Rear I/O insert (plugs into bottom from inside) |
+| `fm1_io_insert.stl` | Rear I/O insert (plugs into the top shell from the seam) |
 
 Outer size 160.5 × 96.7 × 17.3 mm (plastic shell only).
+
+## Changes in v0.2.0
+
+- The top shell is now the deep half, 15 mm from the face to the seam (owner-measured);
+  the bottom half is a shallow 2.3 mm lid. `top_height` sets this in the SCAD.
+- The rear I/O pocket moved to the top shell, open at the seam. Printed face-down it
+  needs no supports; the flat bottom lid closes it.
+- Fixed the open corners: the inner cavity corner radius is now outer R − wall, so all
+  four corners keep a full-thickness rounded wall.
+- The web viewer follows the same layout.
 
 ## Status: not yet verified on a real unit
 
